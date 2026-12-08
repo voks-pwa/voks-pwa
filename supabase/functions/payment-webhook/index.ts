@@ -1,4 +1,3 @@
-import { serve } from "@std/http/server";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod";
 import { corsHeaders } from "../_shared/cors.ts";
@@ -17,7 +16,7 @@ const webhookSchema = z.object({
   signature: z.string().optional(),
 });
 
-serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   console.log("[payment-webhook] ▶ request", req.method, req.url);
 
   if (req.method === "OPTIONS") {
@@ -38,7 +37,15 @@ serve(async (req: Request) => {
     const rawBody = await req.text();
 
     console.log("[payment-webhook] verifying signature");
-    if (WEBHOOK_SECRET) {
+    if (!WEBHOOK_SECRET) {
+      console.error("[payment-webhook] PAYMENT_WEBHOOK_SECRET not configured");
+      return new Response(
+        JSON.stringify({ error: "Webhook secret not configured" }),
+        { status: 500, headers: corsHeaders },
+      );
+    }
+
+    {
       const encoder = new TextEncoder();
       const key = await crypto.subtle.importKey(
         "raw",
@@ -86,8 +93,6 @@ serve(async (req: Request) => {
 
     const body = parsed.data;
     console.log("[payment-webhook] event:", body.event_type, "gateway:", body.gateway, "payment:", body.payment_id);
-
-    const eventKey = `${body.payment_id}_${body.event_type}`;
 
     const { data: existing } = await supabase
       .from("payment_webhook_log")

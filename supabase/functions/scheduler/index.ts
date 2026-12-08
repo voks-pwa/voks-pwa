@@ -1,11 +1,10 @@
-import { serve } from "@std/http/server";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-serve(async (_req: Request) => {
+Deno.serve(async (_req: Request) => {
   console.log("[scheduler] ▶ request", _req.method, _req.url);
 
   if (_req.method === "OPTIONS") {
@@ -14,7 +13,13 @@ serve(async (_req: Request) => {
 
   const authHeader = _req.headers.get("x-scheduler-secret");
   const expectedSecret = Deno.env.get("SCHEDULER_SECRET") ?? "";
-  if (expectedSecret && authHeader !== expectedSecret) {
+  if (!expectedSecret) {
+    return new Response(
+      JSON.stringify({ success: false, error: "Scheduler secret not configured" }),
+      { status: 500, headers: corsHeaders },
+    );
+  }
+  if (authHeader !== expectedSecret) {
     console.warn("[scheduler] unauthorized attempt");
     return new Response(
       JSON.stringify({ success: false, error: "Unauthorized" }),

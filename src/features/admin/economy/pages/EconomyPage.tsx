@@ -307,9 +307,9 @@ export function EconomyPage() {
   }
 
   return (
-    <div className="space-y-8 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div>
-        <h1 className="text-3xl font-black">Economy Configuration</h1>
+        <h1 className="text-xl font-black sm:text-2xl">Economy Configuration</h1>
         <p className="text-gray-500">Manage wallet caps, XP rules, and multipliers</p>
       </div>
 

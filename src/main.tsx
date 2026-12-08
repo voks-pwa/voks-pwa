@@ -21,7 +21,9 @@ import { queryClient } from '@/lib/query-client'
   so debug helper is attached
   to window.
 */
-import '@/features/missions/services/missionRuntime'
+if (import.meta.env.DEV) {
+  void import('@/features/missions/services/missionRuntime')
+}
 
 /*
   In dev, a service worker left over from a previous `build`/`preview` keeps

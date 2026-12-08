@@ -61,6 +61,14 @@ Deno.serve(async (req) => {
       { global: { headers: { authorization: authHeader } } },
     );
 
+    const authUser = await supabase.auth.getUser(authHeader.replace("Bearer ", ""));
+    if (authUser.error || !authUser.data.user) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Unauthorized" }),
+        { status: 401, headers: corsHeaders },
+      );
+    }
+
     const rawBody = await req.text().catch(() => null);
     const parsed = parseBody(rawBody, inputSchema);
     if (!parsed.success) {
@@ -69,7 +77,8 @@ Deno.serve(async (req) => {
     }
     console.log("[recommendation-engine] validation passed, type:", parsed.data.type);
 
-    const { type, user_id, limit } = parsed.data;
+    const { type, limit } = parsed.data;
+    const authenticatedUserId = authUser.data.user.id;
     const p_limit = Math.min(limit ?? 10, 50);
 
     if (type === "popular-missions") {
@@ -124,10 +133,10 @@ Deno.serve(async (req) => {
       );
     }
 
-    if (type === "personalized" && user_id) {
-      console.log("[recommendation-engine] fetching personalized recs for user:", user_id);
+    if (type === "personalized") {
+      console.log("[recommendation-engine] fetching personalized recs for user:", authenticatedUserId);
       const { data: recData, error: recError } = await supabase
-        .rpc("get_user_recommendation_ids", { p_user_id: user_id, p_limit });
+        .rpc("get_user_recommendation_ids", { p_user_id: authenticatedUserId, p_limit });
 
       if (recError) throw recError;
 

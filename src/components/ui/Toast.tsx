@@ -27,7 +27,11 @@ export function ToastContainer() {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed right-4 top-4 z-[9999] flex flex-col gap-3 sm:right-6 sm:top-6">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed right-4 top-4 z-[9999] flex flex-col gap-3 sm:right-6 sm:top-6"
+    >
       {toasts.map((t) => (
         <div
           key={t.id}
@@ -53,15 +57,17 @@ export function ToastContainer() {
                   <p className="mt-0.5 text-xs text-gray-500">{t.message}</p>
                 )}
                 {t.reward != null && t.reward > 0 && (
-                  <p className="mt-1 text-sm font-bold text-[#bda752]">
+                  <p className="mt-1 text-sm font-bold text-[#8f792a]">
                     +{t.reward} VXP
                   </p>
                 )}
               </div>
             </div>
             <button
+              type="button"
+              aria-label="Tutup notifikasi"
               onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
-              className="shrink-0 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              className="shrink-0 rounded-full p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
             >
               <X size={14} />
             </button>

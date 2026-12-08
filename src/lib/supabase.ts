@@ -8,6 +8,7 @@ export const supabase = createClient(supabaseUrl ?? '', supabaseAnonKey ?? '', {
     // Avoid spamming refresh loop when DNS is flaky / offline on dev
     autoRefreshToken: typeof navigator === 'undefined' ? true : navigator.onLine,
     persistSession: true,
-    detectSessionInUrl: false,
+    detectSessionInUrl: true,
+    flowType: 'pkce',
   },
 })

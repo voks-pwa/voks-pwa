@@ -94,10 +94,10 @@ export function CampaignOverviewPage() {
   const campaigns = data?.campaigns ?? [];
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-black">Campaign Control Center</h1>
+          <h1 className="text-xl font-black sm:text-2xl">Campaign Control Center</h1>
           <p className="text-gray-500">Monitor and moderate WordPress campaigns</p>
         </div>
         <div className="flex items-center gap-3">

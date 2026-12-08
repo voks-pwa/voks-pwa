@@ -15,7 +15,7 @@ function getYoutubeId(url?: string) {
   if (match?.[1]) return match[1]
 
   // Fallback legacy (capture up to &/?)
-  const fallback = trimmed.match(/(?:youtu\.be\/|v=)([^&#?\/\s]+)/i)
+  const fallback = trimmed.match(/(?:youtu\.be\/|v=)([^&#?/\s]+)/i)
   return fallback?.[1]?.slice(0, 11) ?? ''
 }
 

@@ -12,15 +12,11 @@ const AdminDashboardPage = lazy(() => import("@/features/admin/dashboard/pages/A
 
 const EconomyPage = lazy(() => import("@/features/admin/economy/pages/EconomyPage").then(m => ({ default: m.EconomyPage })));
 const CommercePage = lazy(() => import("@/features/admin/commerce/pages/CommercePage"));
-const MarketplacePage = lazy(() => import("@/features/admin/marketplace/pages/MarketplacePage"));
 const PaymentsPage = lazy(() => import("@/features/admin/payments/pages/PaymentsPage"));
-const SubscriptionPage = lazy(() => import("@/features/admin/subscription/pages/SubscriptionPage"));
 
 // ── Rewards ────────────────────────────────────────────────────────────────
 
-const RewardsCatalogPage = lazy(() => import("@/features/admin/rewards-crud/pages/RewardsCatalogPage").then(m => ({ default: m.RewardsCatalogPage })));
-const RewardRedemptionsPage = lazy(() => import("@/features/admin/rewards/pages/RewardRedemptionsPage"));
-const RewardAnalyticsPage = lazy(() => import("@/features/admin/reward-analytics").then(m => ({ default: m.RewardAnalyticsPage })));
+const RewardsPage = lazy(() => import("@/features/admin/rewards/pages/RewardsPage"));
 
 // ── Missions ───────────────────────────────────────────────────────────────
 
@@ -35,7 +31,6 @@ const UserDetailPage = lazy(() => import("@/features/admin/users/pages/UserDetai
 
 const AnalyticsPage = lazy(() => import("@/features/admin/analytics/pages/AnalyticsPage").then(m => ({ default: m.AnalyticsPage })));
 const ReportingPage = lazy(() => import("@/features/admin/analytics-reporting/pages/ReportingPage"));
-const WalletAnalyticsPage = lazy(() => import("@/features/admin/analytics-wallet/pages/WalletAnalyticsPage"));
 
 // ── Transactions ───────────────────────────────────────────────────────────
 
@@ -54,6 +49,7 @@ const AutomationPage = lazy(() => import("@/features/admin/automation/pages/Auto
 // ── Communication ──────────────────────────────────────────────────────────
 
 const BroadcastPage = lazy(() => import("@/features/admin/broadcast/pages/BroadcastPage").then(m => ({ default: m.BroadcastPage })));
+const SongRequestsPage = lazy(() => import("@/features/admin/song-requests/pages/SongRequestsPage").then(m => ({ default: m.SongRequestsPage })));
 const NotificationComposerPage = lazy(() => import("@/features/admin/notification/pages/NotificationComposerPage"));
 
 // ── Content ────────────────────────────────────────────────────────────────
@@ -84,14 +80,12 @@ export function AdminRoutes() {
             {/* ── Economy & Commerce ── */}
             <Route path="economy" element={<EconomyPage />} />
             <Route path="commerce" element={<CommercePage />} />
-            <Route path="commerce/products" element={<MarketplacePage />} />
-            <Route path="commerce/payments" element={<PaymentsPage />} />
-            <Route path="commerce/plans" element={<SubscriptionPage />} />
+
+            {/* ── Payments & Subscriptions ── */}
+            <Route path="payments" element={<PaymentsPage />} />
 
             {/* ── Rewards ── */}
-            <Route path="rewards" element={<RewardRedemptionsPage />} />
-            <Route path="rewards/catalog" element={<RewardsCatalogPage />} />
-            <Route path="rewards/analytics" element={<RewardAnalyticsPage />} />
+            <Route path="rewards" element={<RewardsPage />} />
 
             {/* ── Missions ── */}
             <Route path="missions" element={<MissionsPage />} />
@@ -103,7 +97,6 @@ export function AdminRoutes() {
             {/* ── Analytics ── */}
             <Route path="analytics" element={<AnalyticsPage />} />
             <Route path="analytics/reporting" element={<ReportingPage />} />
-            <Route path="analytics/wallet" element={<WalletAnalyticsPage />} />
 
             {/* ── Transactions ── */}
             <Route path="transactions" element={<TransactionsPage />} />
@@ -119,6 +112,7 @@ export function AdminRoutes() {
 
             {/* ── Communication ── */}
             <Route path="broadcast" element={<BroadcastPage />} />
+            <Route path="song-requests" element={<SongRequestsPage />} />
             <Route path="notification" element={<NotificationComposerPage />} />
 
             {/* ── Content ── */}
@@ -131,13 +125,18 @@ export function AdminRoutes() {
             <Route path="audit" element={<AuditLogPage />} />
 
             {/* ── Backward-compat redirects ── */}
-            <Route path="reward-catalog" element={<Navigate replace to="/admin/rewards/catalog" />} />
-            <Route path="reward-analytics" element={<Navigate replace to="/admin/rewards/analytics" />} />
+            <Route path="rewards/catalog" element={<Navigate replace to="/admin/rewards" />} />
+            <Route path="reward-catalog" element={<Navigate replace to="/admin/rewards" />} />
+            <Route path="reward-analytics" element={<Navigate replace to="/admin/rewards" />} />
+            <Route path="rewards/analytics" element={<Navigate replace to="/admin/rewards" />} />
             <Route path="reporting" element={<Navigate replace to="/admin/analytics/reporting" />} />
-            <Route path="wallet-analytics" element={<Navigate replace to="/admin/analytics/wallet" />} />
-            <Route path="marketplace" element={<Navigate replace to="/admin/commerce/products" />} />
-            <Route path="payments" element={<Navigate replace to="/admin/commerce/payments" />} />
-            <Route path="subscription" element={<Navigate replace to="/admin/commerce/plans" />} />
+            <Route path="wallet-analytics" element={<Navigate replace to="/admin/analytics/reporting" />} />
+            <Route path="analytics/wallet" element={<Navigate replace to="/admin/analytics/reporting" />} />
+            <Route path="commerce/products" element={<Navigate replace to="/admin/commerce" />} />
+            <Route path="marketplace" element={<Navigate replace to="/admin/commerce" />} />
+            <Route path="commerce/payments" element={<Navigate replace to="/admin/payments" />} />
+            <Route path="commerce/plans" element={<Navigate replace to="/admin/payments" />} />
+            <Route path="subscription" element={<Navigate replace to="/admin/payments" />} />
             <Route path="operations" element={<Navigate replace to="/admin/system" />} />
           </Route>
         </Routes>

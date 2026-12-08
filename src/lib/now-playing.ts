@@ -9,6 +9,11 @@ export interface DisplayTrack {
   isLive: boolean
 }
 
+function toSecureArtUrl(url: string | null | undefined): string | null {
+  if (!url) return null
+  return url.startsWith('http://') ? url.replace('http://', 'https://') : url
+}
+
 function parseFallbackSongUpdate(fallback: SongUpdate | null | undefined): {
   title: string | null
   artist: string | null
@@ -45,7 +50,7 @@ export function resolveDisplayTrack(
     return {
       title,
       artist,
-      artworkUrl: wpNowPlaying.artwork || null,
+      artworkUrl: toSecureArtUrl(wpNowPlaying.artwork),
       isLive: wpNowPlaying.is_live,
     }
   }
@@ -95,7 +100,7 @@ export function getDisplayTrack(
     return {
       title,
       artist,
-      artworkUrl: live.art ?? nowPlaying.song.art ?? null,
+      artworkUrl: toSecureArtUrl(live.art ?? nowPlaying.song.art),
       isLive: true,
     }
   }
@@ -106,7 +111,7 @@ export function getDisplayTrack(
   return {
     title,
     artist,
-    artworkUrl: nowPlaying.song.art || null,
+    artworkUrl: toSecureArtUrl(nowPlaying.song.art),
     isLive: false,
   }
 }

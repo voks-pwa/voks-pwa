@@ -1,10 +1,11 @@
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
+import type { ReactNode } from "react";
 
 interface Column {
   key: string;
   label: string;
   sortable?: boolean;
-  render?: (item: Record<string, unknown>) => React.ReactNode;
+  render?: (item: Record<string, unknown>) => ReactNode;
   className?: string;
 }
 
@@ -24,6 +25,7 @@ interface Props {
   isLoading?: boolean;
   emptyMessage?: string;
   pageSizeOptions?: number[];
+  mobileCard?: boolean;
 }
 
 function SortIcon({ active, direction }: { active: boolean; direction: "asc" | "desc" }) {
@@ -51,6 +53,7 @@ export function AdminDataTable({
   isLoading,
   emptyMessage = "No data found",
   pageSizeOptions = [10, 25, 50],
+  mobileCard = false,
 }: Props) {
   const totalPages = total ? Math.ceil(total / pageSize) : 1;
 
@@ -76,7 +79,8 @@ export function AdminDataTable({
 
   return (
     <div className="overflow-hidden rounded-3xl bg-white shadow">
-      <div className="overflow-x-auto">
+      {/* ── Desktop: table ── */}
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full">
           <thead className="bg-slate-100">
             <tr>
@@ -120,6 +124,46 @@ export function AdminDataTable({
           </tbody>
         </table>
       </div>
+
+      {/* ── Mobile: card stack ── */}
+      {mobileCard && (
+        <div className="space-y-2 p-3 md:hidden">
+          {data.map((item, i) => (
+            <div
+              key={keyExtractor(item)}
+              onClick={() => onRowClick?.(item)}
+              className={`rounded-2xl border border-gray-100 p-3 ${
+                onRowClick ? "cursor-pointer active:bg-gray-50" : ""
+              }`}
+            >
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                  #{i + 1 + (page ? (page - 1) * pageSize : 0)}
+                </span>
+                {columns[0]?.render ? (
+                  <span>{columns[0].render(item)}</span>
+                ) : (
+                  <span className="text-sm font-bold text-gray-800">
+                    {String(item[columns[0]?.key ?? ""] ?? "")}
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                {columns.slice(1).map((col) => (
+                  <div key={col.key}>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                      {col.label}
+                    </p>
+                    <p className="truncate text-sm text-gray-700">
+                      {col.render ? col.render(item) : String(item[col.key] ?? "—")}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {(onPageChange || onPageSizeChange) && (
         <div className="flex flex-wrap items-center justify-between border-t px-4 py-3">

@@ -21,9 +21,9 @@ Deno.serve(async (req) => {
   try {
     console.log("[admin-rewards] fetching all redemptions");
     const { data: redemptions, error } = await supabase
-      .from("reward_redemptions")
+      .from("reward_redeems")
       .select("*")
-      .order("redeemed_at", { ascending: false });
+      .order("created_at", { ascending: false });
 
     if (error) throw error;
 

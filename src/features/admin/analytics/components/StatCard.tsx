@@ -14,7 +14,7 @@ export function StatCard({ title, value, icon: Icon, gradient }: StatCardProps) 
     >
       <div className="flex items-center justify-between">
         <Icon size={24} className="opacity-80" />
-        <span className="text-3xl font-black">
+        <span className="text-xl font-black sm:text-2xl">
           {(value ?? 0).toLocaleString()}
         </span>
       </div>

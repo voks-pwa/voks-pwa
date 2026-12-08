@@ -117,10 +117,10 @@ export function UsersPage() {
   ];
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black">Users</h1>
+          <h1 className="text-xl font-black sm:text-2xl">Users</h1>
           <p className="text-gray-500">
             {data?.total != null
               ? `${data.total} total users`
@@ -129,6 +129,7 @@ export function UsersPage() {
         </div>
         <div className="flex items-center gap-3">
           <select
+            aria-label="Filter by role"
             value={roleFilter}
             onChange={(e) => handleRoleFilter(e.target.value)}
             className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#bda752]"
@@ -161,12 +162,6 @@ export function UsersPage() {
         onPageChange={setPage}
         onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
         onRowClick={(item) => {
-          console.log("[AUDIT-1] UUID from User List:");
-          console.log("  user.id       :", item.id);
-          console.log("  user.user_id  :", (item as Record<string, unknown>).user_id);
-          console.log("  user.auth_user_id:", (item as Record<string, unknown>).auth_user_id);
-          console.log("  user.email    :", (item as Record<string, unknown>).email);
-          console.log("[AUDIT-2] navigate to:", `/admin/users/${item.id}`);
           navigate(`/admin/users/${item.id}`);
         }}
         isLoading={isLoading}

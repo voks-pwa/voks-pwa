@@ -73,9 +73,9 @@ export default function KnowledgeBasePage() {
   };
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-black">Knowledge Base</h1>
+        <h1 className="text-xl font-black sm:text-2xl">Knowledge Base</h1>
         <button
           onClick={() => { resetForm(); setIsCreating(true); }}
           className="flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"

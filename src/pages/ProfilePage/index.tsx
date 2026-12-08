@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowLeft, LogOut, Camera, Loader2 } from "lucide-react"
 import { useAuth } from "@/features/auth/useAuth"
@@ -51,22 +51,29 @@ export function ProfilePage() {
 
   useEffect(() => {
     if (!profile) return
-    setDisplayName(profile.display_name ?? "")
-    setFullName(profile.full_name ?? "")
-    setBio(profile.bio ?? "")
-    setPhoneNumber(profile.phone_number ?? "")
-    setBirthday(profile.birthday ?? "")
-    setGender(profile.gender ?? "")
-    setCity(profile.city ?? "")
-    setProvince(profile.province ?? "")
-    setFavoriteProgram(profile.favorite_program ?? "")
-    setFavoriteMusic(profile.favorite_music ?? "")
-    setInstagram(profile.instagram ?? "")
-    setTiktok(profile.tiktok ?? "")
-    setYoutube(profile.youtube ?? "")
-    setFacebook(profile.facebook ?? "")
-    setThreads(profile.threads ?? "")
-    setWebsite(profile.website ?? "")
+    let cancelled = false
+    queueMicrotask(() => {
+      if (cancelled) return
+      setDisplayName(profile.display_name ?? "")
+      setFullName(profile.full_name ?? "")
+      setBio(profile.bio ?? "")
+      setPhoneNumber(profile.phone_number ?? "")
+      setBirthday(profile.birthday ?? "")
+      setGender(profile.gender ?? "")
+      setCity(profile.city ?? "")
+      setProvince(profile.province ?? "")
+      setFavoriteProgram(profile.favorite_program ?? "")
+      setFavoriteMusic(profile.favorite_music ?? "")
+      setInstagram(profile.instagram ?? "")
+      setTiktok(profile.tiktok ?? "")
+      setYoutube(profile.youtube ?? "")
+      setFacebook(profile.facebook ?? "")
+      setThreads(profile.threads ?? "")
+      setWebsite(profile.website ?? "")
+    })
+    return () => {
+      cancelled = true
+    }
   }, [profile])
 
   function handleAvatarSelect(e: React.ChangeEvent<HTMLInputElement>) {
@@ -279,14 +286,15 @@ function CardField({
 }: {
   label: string; value: string; onChange: (v: string) => void; type?: string; textarea?: boolean
 }) {
+  const id = useId()
   const common = "w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:border-[#bda752] transition-colors"
   return (
     <div>
-      <label className="text-xs font-bold text-gray-400 uppercase tracking-wide">{label}</label>
+      <label htmlFor={id} className="text-xs font-bold text-gray-500 uppercase tracking-wide">{label}</label>
       {textarea ? (
-        <textarea value={value} onChange={(e) => onChange(e.target.value)} className={`${common} mt-1 h-24 resize-none`} />
+        <textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} className={`${common} mt-1 h-24 resize-none`} />
       ) : (
-        <input value={value} onChange={(e) => onChange(e.target.value)} type={type || "text"} className={`${common} mt-1`} />
+        <input id={id} value={value} onChange={(e) => onChange(e.target.value)} type={type || "text"} className={`${common} mt-1`} />
       )}
     </div>
   )
@@ -297,10 +305,11 @@ function CardSelect({
 }: {
   label: string; value: string; onChange: (v: string) => void
 }) {
+  const id = useId()
   return (
     <div>
-      <label className="text-xs font-bold text-gray-400 uppercase tracking-wide">{label}</label>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:border-[#bda752] text-gray-700">
+      <label htmlFor={id} className="text-xs font-bold text-gray-500 uppercase tracking-wide">{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 p-3 text-sm focus:outline-none focus:border-[#bda752] text-gray-700">
         <option value="">Select {label}</option>
         <option value="Laki Laki">Laki Laki</option>
         <option value="Perempuan">Perempuan</option>

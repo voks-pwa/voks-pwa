@@ -18,10 +18,6 @@ const sendSchema = z.object({
   id: z.number().int().positive("id is required"),
 });
 
-const listSchema = z.object({
-  action: z.literal("list").default("list"),
-});
-
 Deno.serve(async (req) => {
   console.log("[admin-broadcast] ▶ request", req.method, req.url);
 

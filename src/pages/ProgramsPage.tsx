@@ -1,8 +1,10 @@
 import { usePrograms } from '@/hooks/usePrograms'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { stripHtml } from '@/utils/html'
 import { Link } from 'react-router-dom'
 
 export function ProgramsPage() {
+  useDocumentTitle('Programs', 'Jelajahi semua program dan jadwal siaran Voks Next.')
   const { data, isLoading, error } = usePrograms()
 
   if (isLoading) {

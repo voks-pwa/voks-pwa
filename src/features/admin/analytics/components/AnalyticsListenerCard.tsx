@@ -28,14 +28,14 @@ export function AnalyticsListenerCard({ currentListeners, totalListenedMinutes, 
           <div className="rounded-2xl bg-blue-50 p-4">
             <Headphones size={22} className="text-blue-500" />
             <p className="mt-2 text-xs text-gray-500">Current Listeners</p>
-            <p className="text-3xl font-black text-blue-600">
+            <p className="text-xl font-black sm:text-2xl text-blue-600">
               {(currentListeners ?? 0).toLocaleString()}
             </p>
           </div>
           <div className="rounded-2xl bg-green-50 p-4">
             <Clock size={22} className="text-green-500" />
             <p className="mt-2 text-xs text-gray-500">Min. Listened</p>
-            <p className="text-3xl font-black text-green-600">
+            <p className="text-xl font-black sm:text-2xl text-green-600">
               {(totalListenedMinutes ?? 0).toLocaleString()}
             </p>
           </div>

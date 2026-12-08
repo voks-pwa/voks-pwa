@@ -1,11 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod";
-import { requireAdmin } from "../_shared/adminAuth.ts";
+import { requireSuperAdmin } from "../_shared/adminAuth.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { parseBody, validationError } from "../_shared/validation.ts";
 
 const inputSchema = z.object({
-  redemptionId: z.number().int().positive("redemptionId must be a positive integer"),
+  redemptionId: z.string().uuid("redemptionId must be a valid UUID"),
   status: z.enum(["approved", "completed", "cancelled", "rejected"]),
   notes: z.string().optional(),
 });
@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
   }
 
   const authHeader = req.headers.get("authorization");
-  const adminCheck = await requireAdmin(authHeader);
+  const adminCheck = await requireSuperAdmin(authHeader);
   if ("error" in adminCheck) return adminCheck.error;
 
   const supabase = createClient(
@@ -52,8 +52,13 @@ Deno.serve(async (req) => {
 
     console.log("[admin-update-redemption] updating redemption ID:", redemptionId, "status:", status);
     const { data, error } = await supabase
-      .from("reward_redemptions")
-      .update(updateData)
+      .from("reward_redeems")
+      .update({
+        status,
+        ...(notes !== undefined ? { notes } : {}),
+        ...(status === "approved" ? { approved_at: new Date().toISOString() } : {}),
+        ...(status === "completed" ? { completed_at: new Date().toISOString() } : {}),
+      })
       .eq("id", redemptionId)
       .select()
       .single();

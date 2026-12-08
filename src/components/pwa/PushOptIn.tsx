@@ -16,7 +16,6 @@ export function PushOptIn() {
 
   useEffect(() => {
     getExistingSubscription().then((s) => setSubscribed(!!s)).catch(() => {});
-    if ("Notification" in window) setPermission(Notification.permission);
   }, []);
 
   if (!supported || !vapidPublic) return null;

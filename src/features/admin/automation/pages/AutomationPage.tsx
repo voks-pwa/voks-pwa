@@ -38,8 +38,8 @@ export default function AutomationPage() {
   const requeue = useAdminRequeueDead();
 
   return (
-    <div className="space-y-6 p-8">
-      <h1 className="text-3xl font-black">Automation</h1>
+    <div className="space-y-4 p-4 sm:p-6">
+      <h1 className="text-xl font-black sm:text-2xl">Automation</h1>
 
       <div className="flex gap-1 rounded-2xl bg-gray-100 p-1">
         {TABS.map((tab) => {

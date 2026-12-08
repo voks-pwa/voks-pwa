@@ -121,10 +121,12 @@ Deno.serve(async (req) => {
         console.log("[admin-dashboard] AZURACAST_API_KEY present:", !!azuraKey);
 
         let azFetchUrl = "";
-        if (legacyUrl) {
-          azFetchUrl = legacyUrl;
-        } else if (azuraBaseUrl && azuraStationId) {
+        if (azuraBaseUrl && azuraStationId) {
           azFetchUrl = `${azuraBaseUrl.replace(/\/$/, "")}/api/station/${azuraStationId}/listeners`;
+        } else if (legacyUrl) {
+          azFetchUrl = legacyUrl.endsWith("/listeners")
+            ? legacyUrl
+            : `${legacyUrl.replace(/\/$/, "")}/station/${azuraStationId || "42"}/listeners`;
         }
 
         if (azFetchUrl && azuraKey) {

@@ -4,6 +4,7 @@ import sharp from 'sharp'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const publicDir = path.resolve(__dirname, '../public')
+const iconSvgSourcePath = path.join(publicDir, 'icon-next.svg')
 const svgSourcePath = path.join(publicDir, 'favicon.svg')
 const pngFallbackPath = path.join(publicDir, 'icon-512.png')
 
@@ -63,14 +64,15 @@ async function writeMaskableIcon(sourceBuffer, size) {
 }
 
 async function getSourceBuffer() {
-  // Prefer vector favicon.svg (full 477×477 lockup with tagline)
+  // Prefer vector icon-next.svg for PWA app icons, falling back to favicon.svg
   try {
     const { default: fs } = await import('node:fs')
-    if (fs.existsSync(svgSourcePath)) {
+    const chosenSvg = fs.existsSync(iconSvgSourcePath) ? iconSvgSourcePath : svgSourcePath
+    if (fs.existsSync(chosenSvg)) {
       // density 512 ensures crisp rasterization of vector at 512px
-      const buf = await sharp(svgSourcePath, { density: 512 }).png().toBuffer()
+      const buf = await sharp(chosenSvg, { density: 512 }).png().toBuffer()
       const { width, height } = await sharp(buf).metadata()
-      console.log(`Source: favicon.svg → rasterized ${width}x${height}`)
+      console.log(`Source: ${path.basename(chosenSvg)} → rasterized ${width}x${height}`)
       return buf
     }
   } catch {

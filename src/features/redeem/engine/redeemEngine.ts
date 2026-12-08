@@ -1,3 +1,4 @@
+import { supabase } from "@/lib/supabase";
 import { getCanonicalUser } from "@/features/profile/services/userCanonicalService";
 import { debit, credit } from "@/features/wallet/services/walletEngine";
 import { track } from "@/core/action-engine/engine";
@@ -44,6 +45,28 @@ export async function processRedeem(
     return { success: false, message: "You already have a pending redemption for this reward" };
   }
 
+  const txnId = typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const txnKey = `redeem_${input.rewardId}_${txnId}`;
+
+  const { data: rpcData, error: rpcError } = await supabase.rpc("redeem_reward_v2", {
+    p_reward_id: input.rewardId,
+    p_txn_key: txnKey,
+  });
+
+  if (!rpcError && rpcData) {
+    const res = rpcData as { success?: boolean; error?: string; redeem_id?: string; status?: string };
+    if (!res.success) {
+      return { success: false, message: res.error ?? "Redemption failed" };
+    }
+    return {
+      success: true,
+      redeemId: res.redeem_id,
+      message: res.status === "PENDING" ? "Redemption submitted for approval" : "Reward redeemed successfully",
+    };
+  }
+
   const canonical = await getCanonicalUser(input.userId);
   if (canonical.current_vxp < input.requiredVxp) {
     return { success: false, message: "Insufficient VXP" };
@@ -59,7 +82,7 @@ export async function processRedeem(
     amount: input.requiredVxp,
     transactionType: "REDEEM",
     referenceType: "reward",
-    referenceId: `redeem_${input.rewardId}`,
+    referenceId: txnKey,
     description: `Redeem Reward: ${input.rewardTitle}`,
   });
 
@@ -87,7 +110,7 @@ export async function processRedeem(
       amount: input.requiredVxp,
       transactionType: "REFUND",
       referenceType: "reward",
-      referenceId: `refund_${input.rewardId}`,
+      referenceId: `refund_${input.rewardId}_${txnId}`,
       description: `Refund: ${input.rewardTitle} redemption failed`,
     });
 

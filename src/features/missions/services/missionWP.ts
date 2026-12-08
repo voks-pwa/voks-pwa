@@ -23,18 +23,13 @@ export async function getAllMissions(): Promise<MissionConfig[]> {
 
     const response =
       await axios.get<WPMission[]>(
-        `${WP_API_URL}/missions`
+        `${WP_API_URL}/missions?per_page=100`
       )
 
     cache =
       response.data.map(
         mapMission
       )
-
-    console.log(
-      'MISSION CACHE',
-      cache
-    )
 
     return cache
 

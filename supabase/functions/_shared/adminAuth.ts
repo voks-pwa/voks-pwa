@@ -59,3 +59,21 @@ export async function requireAdmin(
     },
   };
 }
+
+export async function requireSuperAdmin(
+  authHeader: string | null,
+): Promise<{ caller: AdminCaller } | { error: Response }> {
+  const result = await requireAdmin(authHeader);
+  if ("error" in result) return result;
+
+  if (result.caller.role !== "superadmin") {
+    return {
+      error: new Response(
+        JSON.stringify({ success: false, error: "Forbidden: superadmin role required" }),
+        { status: 403, headers: { "Content-Type": "application/json" } },
+      ),
+    };
+  }
+
+  return result;
+}

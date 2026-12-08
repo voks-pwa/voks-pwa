@@ -1,5 +1,6 @@
 import { requireAdmin } from "../_shared/adminAuth.ts";
 import { corsHeaders } from "../_shared/cors.ts";
+import { fetchWithRetry } from "../_shared/retry.ts";
 
 const WP_BASE = "https://voksradio.com/wp-json/wp/v2";
 const TYPES = ["voks-plus", "promo"] as const;
@@ -17,7 +18,7 @@ Deno.serve(async (req) => {
 
   try {
     console.log("[admin-wp-stats] fetching WordPress stats");
-    const results: Record<string, { count: number; label: string }> = {};
+    const results: Record<string, { count: number; label: string; error?: string }> = {};
 
     for (const type of TYPES) {
       try {

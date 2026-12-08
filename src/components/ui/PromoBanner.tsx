@@ -68,19 +68,23 @@ export const PromoBanner = memo(function PromoBanner() {
         loop={sorted.length > 1}
         className="overflow-visible"
       >
-        {sorted.map((promo) => {
+        {sorted.map((promo, index) => {
           const image = getPromoImage(promo);
 
           return (
             <SwiperSlide key={promo.id}>
               <button
+                type="button"
+                aria-label={promo.title?.rendered || "Lihat promo"}
                 onClick={() => handleSlideClick(promo)}
                 className="relative block h-48 w-full overflow-hidden rounded-3xl sm:h-52 focus-visible:outline-2 focus-visible:outline-[#bda752]"
               >
                 {image ? (
                   <OptimizedImage
                     src={image}
-                    alt=""
+                    alt={promo.title?.rendered || "Promo Voks Next"}
+                    lazy={index !== 0}
+                    fetchPriority={index === 0 ? "high" : undefined}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -95,7 +99,7 @@ export const PromoBanner = memo(function PromoBanner() {
         <div className="swiper-pagination !static !w-auto" />
         <Link
           to="/promo"
-          className="flex items-center gap-1 text-sm font-semibold text-[#bda752]"
+          className="flex items-center gap-1 text-sm font-semibold text-[#8f792a]"
         >
           View All
           <ChevronRight size={16} />

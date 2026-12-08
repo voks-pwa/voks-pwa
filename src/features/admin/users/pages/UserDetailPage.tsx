@@ -26,7 +26,7 @@ export function UserDetailPage() {
   const adjustMutation = useAdjustVxp();
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <button
         onClick={() => navigate("/admin/users")}
         className="flex items-center gap-2 text-sm text-gray-500 hover:text-black"

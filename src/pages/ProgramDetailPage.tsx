@@ -17,6 +17,8 @@ import {
   useToggleFavoriteMutation,
 } from '@/features/favorites'
 import { useAuth } from '@/features/auth/useAuth'
+import { sanitizeHtml } from '@/utils/html'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 export function ProgramDetailPage() {
   const { slug } = useParams()
@@ -27,6 +29,7 @@ export function ProgramDetailPage() {
     isLoading,
     error,
   } = useProgram(slug)
+  useDocumentTitle(program?.title?.rendered ?? 'Program')
 
   const announcers =
     useAnnouncersByIds(
@@ -441,9 +444,10 @@ export function ProgramDetailPage() {
           <div
             className="prose max-w-none"
             dangerouslySetInnerHTML={{
-              __html:
+              __html: sanitizeHtml(
                 program.content
                   .rendered,
+              ),
             }}
           />
         </div>

@@ -11,9 +11,9 @@ export default function WalletAnalyticsPage() {
   const { data: kpi, isLoading: kLoading } = useCommerceKpis(days);
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-black">Wallet Analytics</h1>
+        <h1 className="text-xl font-black sm:text-2xl">Wallet Analytics</h1>
 
         <div className="flex gap-1 rounded-2xl bg-gray-100 p-1">
           {PERIODS.map((p) => (
@@ -36,7 +36,7 @@ export default function WalletAnalyticsPage() {
             <TrendingUp size={18} />
             <p className="text-xs font-semibold uppercase">Minted</p>
           </div>
-          <p className="mt-2 text-3xl font-black">{wLoading ? "..." : wallet?.minted.toLocaleString() ?? 0}</p>
+          <p className="mt-2 text-xl font-black sm:text-2xl">{wLoading ? "..." : wallet?.minted.toLocaleString() ?? 0}</p>
         </div>
 
         <div className="rounded-2xl border bg-white p-5">
@@ -44,7 +44,7 @@ export default function WalletAnalyticsPage() {
             <TrendingDown size={18} />
             <p className="text-xs font-semibold uppercase">Spent</p>
           </div>
-          <p className="mt-2 text-3xl font-black">{wLoading ? "..." : wallet?.spent.toLocaleString() ?? 0}</p>
+          <p className="mt-2 text-xl font-black sm:text-2xl">{wLoading ? "..." : wallet?.spent.toLocaleString() ?? 0}</p>
         </div>
 
         <div className="rounded-2xl border bg-white p-5">
@@ -52,7 +52,7 @@ export default function WalletAnalyticsPage() {
             <Wallet size={18} />
             <p className="text-xs font-semibold uppercase">Net</p>
           </div>
-          <p className="mt-2 text-3xl font-black">{wLoading ? "..." : wallet?.net.toLocaleString() ?? 0}</p>
+          <p className="mt-2 text-xl font-black sm:text-2xl">{wLoading ? "..." : wallet?.net.toLocaleString() ?? 0}</p>
         </div>
 
         <div className="rounded-2xl border bg-white p-5">
@@ -60,7 +60,7 @@ export default function WalletAnalyticsPage() {
             <Users size={18} />
             <p className="text-xs font-semibold uppercase">Active Wallets</p>
           </div>
-          <p className="mt-2 text-3xl font-black">{wLoading ? "..." : wallet?.active_wallets.toLocaleString() ?? 0}</p>
+          <p className="mt-2 text-xl font-black sm:text-2xl">{wLoading ? "..." : wallet?.active_wallets.toLocaleString() ?? 0}</p>
         </div>
       </div>
 
@@ -70,7 +70,7 @@ export default function WalletAnalyticsPage() {
             <Activity size={18} />
             <p className="text-xs font-semibold uppercase">Total Transactions</p>
           </div>
-          <p className="mt-2 text-3xl font-black">{wLoading ? "..." : wallet?.transactions.toLocaleString() ?? 0}</p>
+          <p className="mt-2 text-xl font-black sm:text-2xl">{wLoading ? "..." : wallet?.transactions.toLocaleString() ?? 0}</p>
         </div>
 
         <div className="rounded-2xl border bg-white p-5">
@@ -78,7 +78,7 @@ export default function WalletAnalyticsPage() {
             <TrendingUp size={18} />
             <p className="text-xs font-semibold uppercase">Wallet Minted (KPI)</p>
           </div>
-          <p className="mt-2 text-3xl font-black">{kLoading ? "..." : kpi?.wallet_minted.toLocaleString() ?? 0}</p>
+          <p className="mt-2 text-xl font-black sm:text-2xl">{kLoading ? "..." : kpi?.wallet_minted.toLocaleString() ?? 0}</p>
         </div>
 
         <div className="rounded-2xl border bg-white p-5">
@@ -86,7 +86,7 @@ export default function WalletAnalyticsPage() {
             <TrendingDown size={18} />
             <p className="text-xs font-semibold uppercase">Wallet Spent (KPI)</p>
           </div>
-          <p className="mt-2 text-3xl font-black">{kLoading ? "..." : kpi?.wallet_spent.toLocaleString() ?? 0}</p>
+          <p className="mt-2 text-xl font-black sm:text-2xl">{kLoading ? "..." : kpi?.wallet_spent.toLocaleString() ?? 0}</p>
         </div>
       </div>
 

@@ -15,6 +15,12 @@ export class AzuraCastApiError extends Error {
   }
 }
 
+function upgradeHttps(url: string): string {
+  return url.startsWith("http://a7.alhastream.com/")
+    ? url.replace("http://", "https://")
+    : url;
+}
+
 function normalizeStreamUrl(url: string) {
   try {
     const streamUrl = new URL(url)
@@ -46,6 +52,24 @@ function normalizeNowPlayingResponse(
         url: normalizeStreamUrl(mount.url),
       })),
     },
+    live: {
+      ...data.live,
+      art: data.live.art ? upgradeHttps(data.live.art) : null,
+    },
+    now_playing: {
+      ...data.now_playing,
+      song: {
+        ...data.now_playing.song,
+        art: upgradeHttps(data.now_playing.song.art),
+      },
+    },
+    song_history: data.song_history?.map((entry) => ({
+      ...entry,
+      song: { ...entry.song, art: upgradeHttps(entry.song.art) },
+    })),
+    playing_next: data.playing_next
+      ? { ...data.playing_next, song: { ...data.playing_next.song, art: upgradeHttps(data.playing_next.song.art) } }
+      : null,
   }
 }
 

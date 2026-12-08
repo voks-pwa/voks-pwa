@@ -140,9 +140,9 @@ export default function ReportingPage() {
   };
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-black">Reporting</h1>
+        <h1 className="text-xl font-black sm:text-2xl">Reporting</h1>
 
         <div className="flex gap-1 rounded-2xl bg-gray-100 p-1">
           {PERIODS.map((p) => (
@@ -209,6 +209,8 @@ export default function ReportingPage() {
               <MetricCard label="Net" value={wallet?.net} loading={!wallet} />
               <MetricCard label="Transactions" value={wallet?.transactions} loading={!wallet} />
               <MetricCard label="Active Wallets" value={wallet?.active_wallets} loading={!wallet} />
+              <MetricCard label="Wallet Minted (KPI)" value={commerceKpis?.wallet_minted} loading={!commerceKpis} />
+              <MetricCard label="Wallet Spent (KPI)" value={commerceKpis?.wallet_spent} loading={!commerceKpis} />
             </>
           )}
 

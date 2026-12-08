@@ -49,9 +49,9 @@ export default function TransactionsPage() {
   };
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-black">Wallet Ledger</h1>
+        <h1 className="text-xl font-black sm:text-2xl">Wallet Ledger</h1>
         <span className="text-sm text-gray-500">
           {total.toLocaleString()} total transactions
         </span>

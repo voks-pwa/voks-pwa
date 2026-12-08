@@ -75,3 +75,8 @@ Subscription
 until
 
 Canonical User Service completed.
+
+
+Pre-Release Audit Fixes & Voks Next Branding
+
+✅ 2026-12-08 — Voks Next icons/favicon/manifest, P0 SW/XSS/Edge Function/DB security hardening, P1 economy/referral/redeem fixes, ErrorBoundary/SEO/lint/test fixes (84/84 tests, 0 lint errors, build pass). Lihat `AI/16_SESSION_MEMORY.md`.

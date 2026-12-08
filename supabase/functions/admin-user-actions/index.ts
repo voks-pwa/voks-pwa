@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod";
-import { requireAdmin } from "../_shared/adminAuth.ts";
+import { requireSuperAdmin } from "../_shared/adminAuth.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { parseBody, validationError } from "../_shared/validation.ts";
 
@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
   }
 
   const authHeader = req.headers.get("authorization");
-  const adminCheck = await requireAdmin(authHeader);
+  const adminCheck = await requireSuperAdmin(authHeader);
   if ("error" in adminCheck) return adminCheck.error;
 
   const supabase = createClient(
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
     }
     console.log("[admin-user-actions] validation passed, action:", parsed.data.action);
 
-    const { action, userId, actorId, amount, reason, role } = parsed.data;
+    const { action, userId, amount, reason, role } = parsed.data;
 
     switch (action) {
       case "ban": {
@@ -50,8 +50,10 @@ Deno.serve(async (req) => {
 
         if (error) throw error;
 
+        await supabase.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+
         await supabase.from("admin_audit_log").insert({
-          actor_id: actorId ?? adminCheck.caller.id,
+          actor_id: adminCheck.caller.id,
           action: "ban_user",
           entity: "user_profile",
           entity_id: userId,
@@ -74,8 +76,10 @@ Deno.serve(async (req) => {
 
         if (error) throw error;
 
+        await supabase.auth.admin.updateUserById(userId, { ban_duration: "none" });
+
         await supabase.from("admin_audit_log").insert({
-          actor_id: actorId ?? adminCheck.caller.id,
+          actor_id: adminCheck.caller.id,
           action: "unban_user",
           entity: "user_profile",
           entity_id: userId,
@@ -98,8 +102,10 @@ Deno.serve(async (req) => {
 
         if (profileError) throw profileError;
 
+        await supabase.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+
         await supabase.from("admin_audit_log").insert({
-          actor_id: actorId ?? adminCheck.caller.id,
+          actor_id: adminCheck.caller.id,
           action: "delete_user",
           entity: "user_profile",
           entity_id: userId,
@@ -118,6 +124,13 @@ Deno.serve(async (req) => {
           console.warn("[admin-user-actions] invalid role:", role);
           return new Response(
             JSON.stringify({ success: false, error: "Invalid role" }),
+            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+          );
+        }
+
+        if (userId === adminCheck.caller.id && role !== "superadmin") {
+          return new Response(
+            JSON.stringify({ success: false, error: "Cannot demote yourself" }),
             { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
           );
         }
@@ -198,7 +211,7 @@ Deno.serve(async (req) => {
           .eq("id", userId);
 
         await supabase.from("admin_audit_log").insert({
-          actor_id: actorId ?? adminCheck.caller.id,
+          actor_id: adminCheck.caller.id,
           action: "adjust_vxp",
           entity: "user_profile",
           entity_id: userId,

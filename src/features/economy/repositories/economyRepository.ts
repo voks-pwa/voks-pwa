@@ -213,7 +213,9 @@ export async function updateMultiplier(
 }
 
 export async function getDailyEarnings(userId: string): Promise<number> {
-  const today = new Date().toISOString().split("T")[0];
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
   const { data, error } = await supabase
     .rpc("get_daily_earnings", { p_user_id: userId, p_date: today });
 
@@ -221,7 +223,8 @@ export async function getDailyEarnings(userId: string): Promise<number> {
     console.error("[ECONOMY REPO] get_daily_earnings error", error.message);
     return 0;
   }
-  return (data as { total: number } | null)?.total ?? 0;
+  const row = Array.isArray(data) ? data[0] : data;
+  return Number((row as { total?: number } | null)?.total ?? 0);
 }
 
 export async function getUserBalance(userId: string): Promise<number> {

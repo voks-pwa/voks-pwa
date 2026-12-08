@@ -1,4 +1,4 @@
-import { BrowserUse } from "browser-use-sdk";
+import { supabase } from "@/lib/supabase";
 
 export interface BrowserTaskResult {
   success: boolean;
@@ -7,28 +7,27 @@ export interface BrowserTaskResult {
   sessionId?: string;
 }
 
+/**
+ * Executes browser automation through a server-side Edge Function so API keys
+ * and Node SDKs are never exposed in the client bundle.
+ */
 export async function executeBrowserTask(
-  task: string,
-  options?: { apiKey?: string }
+  task: string
 ): Promise<BrowserTaskResult> {
   try {
-    const apiKey = options?.apiKey || import.meta.env.VITE_BROWSER_USE_API_KEY;
-    
-    if (!apiKey) {
+    const { data, error } = await supabase.functions.invoke<BrowserTaskResult>(
+      "browser-automation",
+      { body: { task } }
+    );
+
+    if (error) {
       return {
         success: false,
-        error: "BROWSER_USE_API_KEY not configured",
+        error: error.message || "Browser automation service unavailable",
       };
     }
 
-    const client = new BrowserUse({ apiKey });
-    const result = await client.run(task);
-
-    return {
-      success: true,
-      output: result.output,
-      sessionId: result.sessionId,
-    };
+    return data ?? { success: false, error: "Empty response from automation service" };
   } catch (err) {
     return {
       success: false,

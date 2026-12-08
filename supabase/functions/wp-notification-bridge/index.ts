@@ -17,15 +17,19 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Verify webhook secret if configured
-  if (WP_WEBHOOK_SECRET) {
-    const sig = req.headers.get("x-webhook-signature") ?? req.headers.get("x-wp-webhook-secret");
-    if (sig !== WP_WEBHOOK_SECRET) {
-      return new Response(JSON.stringify({ success: false, error: "Invalid webhook signature" }), {
-        status: 401,
-        headers: corsHeaders,
-      });
-    }
+  if (!WP_WEBHOOK_SECRET) {
+    return new Response(JSON.stringify({ success: false, error: "Webhook secret not configured" }), {
+      status: 500,
+      headers: corsHeaders,
+    });
+  }
+
+  const sig = req.headers.get("x-webhook-signature") ?? req.headers.get("x-wp-webhook-secret");
+  if (sig !== WP_WEBHOOK_SECRET) {
+    return new Response(JSON.stringify({ success: false, error: "Invalid webhook signature" }), {
+      status: 401,
+      headers: corsHeaders,
+    });
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);

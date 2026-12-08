@@ -27,9 +27,10 @@ export async function getUsers(query: UsersQuery = {}): Promise<{
   if (error) throw error;
   if (!data?.success) throw new Error(data?.error ?? "Failed to load users");
 
+  const users = data.users ?? [];
   return {
-    users: data.users ?? [],
-    total: data.total ?? 0,
+    users,
+    total: data.total || users.length,
     page: data.page ?? 1,
     pageSize: data.pageSize ?? 10,
   };

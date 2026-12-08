@@ -107,10 +107,10 @@ export function BroadcastPage() {
   ];
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black">Broadcast</h1>
+          <h1 className="text-xl font-black sm:text-2xl">Broadcast</h1>
           <p className="text-gray-500">Send notifications to users</p>
         </div>
         <div className="flex gap-2">

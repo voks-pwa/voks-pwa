@@ -212,3 +212,10 @@ Marketplace
 Public Release
 
 v1.0
+
+
+### Pre-Release Hardening & Voks Next Branding (2026-12-08)
+
+- Branding & PWA icons updated to Voks Next (`D:\Projects\voks-assets\branding`)
+- P0 security hardening: Edge Functions auth/fail-closed, `20260909000000_security_hardening_rls_rpcs.sql`, DOMPurify WordPress sanitization, SW `NetworkOnly` for Supabase REST + `matchPrecache` offline fallback
+- P1 fixes: `getDailyEarnings`, `useListenMission` batching, `apply_referral_code`, unique redeem keys, `manualChunks`, `robots.txt`/`sitemap.xml`, `ErrorBoundary`, ESLint 0 errors, 84/84 unit tests passing

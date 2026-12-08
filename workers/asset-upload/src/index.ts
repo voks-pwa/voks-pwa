@@ -30,13 +30,17 @@ function uuid(): string {
   return crypto.randomUUID()
 }
 
+const ALLOWED_ORIGIN_PATTERN =
+  /^https?:\/\/(localhost|127\.0\.0\.1|voks\.app|[a-z0-9-]+\.voks\.app|voksradio\.com|[a-z0-9-]+\.voksradio\.com|voks-pwa\.pages\.dev|voks\.pages\.dev)(:\d+)?$/
+
 function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed = (origin && /^https?:\/\/(localhost|voks\.app|voks-pwa\.pages\.dev)/.test(origin)) ? origin : 'https://voks.app'
+  const allowed = origin && ALLOWED_ORIGIN_PATTERN.test(origin) ? origin : 'https://voks.app'
   return {
     'Access-Control-Allow-Origin': allowed,
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'authorization, content-type',
     'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
   }
 }
 

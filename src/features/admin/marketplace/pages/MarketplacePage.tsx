@@ -21,8 +21,8 @@ export default function MarketplacePage() {
   const [activeTab, setActiveTab] = useState("products");
 
   return (
-    <div className="space-y-6 p-8">
-      <h1 className="text-3xl font-black">Marketplace</h1>
+    <div className="space-y-4 p-4 sm:p-6">
+      <h1 className="text-xl font-black sm:text-2xl">Marketplace</h1>
 
       <div className="flex gap-1 rounded-2xl bg-gray-100 p-1">
         {TABS.map((tab) => {
@@ -51,7 +51,7 @@ export default function MarketplacePage() {
   );
 }
 
-function ProductsTab() {
+export function ProductsTab() {
   const { query, create, update, remove } = useAdminProducts();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValues, setEditValues] = useState<Record<string, string | boolean>>({});
@@ -278,7 +278,7 @@ function ProductsTab() {
   );
 }
 
-function InventoryTab() {
+export function InventoryTab() {
   const { query, update } = useAdminInventory();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValues, setEditValues] = useState<Record<string, string | boolean>>({});
@@ -424,7 +424,7 @@ function InventoryTab() {
   );
 }
 
-function CategoriesTab() {
+export function CategoriesTab() {
   const { query, create, update, remove } = useAdminCategories();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValues, setEditValues] = useState<Record<string, string | boolean>>({});

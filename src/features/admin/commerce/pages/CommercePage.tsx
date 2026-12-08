@@ -1,8 +1,12 @@
 import { useState } from "react";
-import { Package, Undo2, BarChart3 } from "lucide-react";
+import { Package, Undo2, BarChart3, ShoppingBag, Tags } from "lucide-react";
 import { useAdminFulfillments, useAdminRefunds, useAdminCommerceAnalytics, useAdminUpdateFulfillment, useAdminProcessRefund } from "../hooks/useAdminCommerce";
+import { ProductsTab, InventoryTab, CategoriesTab } from "@/features/admin/marketplace/pages/MarketplacePage";
 
 const TABS = [
+  { key: "products", label: "Products", icon: ShoppingBag },
+  { key: "inventory", label: "Inventory", icon: Package },
+  { key: "categories", label: "Categories", icon: Tags },
   { key: "fulfillment", label: "Fulfillment", icon: Package },
   { key: "refunds", label: "Refunds", icon: Undo2 },
   { key: "analytics", label: "Analytics", icon: BarChart3 },
@@ -25,7 +29,7 @@ const REFUND_COLORS: Record<string, string> = {
 };
 
 export default function CommercePage() {
-  const [activeTab, setActiveTab] = useState("fulfillment");
+  const [activeTab, setActiveTab] = useState("products");
   const [editingFulfillment, setEditingFulfillment] = useState<string | null>(null);
   const [editValues, setEditValues] = useState<Record<string, { status: string; tracking: string; carrier: string }>>({});
 
@@ -37,8 +41,8 @@ export default function CommercePage() {
   const processRefund = useAdminProcessRefund();
 
   return (
-    <div className="space-y-6 p-8">
-      <h1 className="text-3xl font-black">Commerce</h1>
+    <div className="space-y-4 p-4 sm:p-6">
+      <h1 className="text-xl font-black sm:text-2xl">Commerce</h1>
 
       <div className="flex gap-1 rounded-2xl bg-gray-100 p-1">
         {TABS.map((tab) => {
@@ -59,6 +63,10 @@ export default function CommercePage() {
           );
         })}
       </div>
+
+      {activeTab === "products" && <ProductsTab />}
+      {activeTab === "inventory" && <InventoryTab />}
+      {activeTab === "categories" && <CategoriesTab />}
 
       {activeTab === "fulfillment" && (
         <div className="space-y-4">

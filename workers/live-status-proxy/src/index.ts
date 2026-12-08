@@ -6,19 +6,29 @@ const ALLOWED_ORIGINS = [
   "http://127.0.0.1:5173",
   "https://voks.app",
   "https://voks-pwa.pages.dev",
+  "https://voks.pages.dev",
+  "https://app.voksradio.com",
+  "https://voksradio.com",
 ];
 
+const ALLOWED_ORIGIN_SUFFIXES = [".voks.app", ".voksradio.com"];
+
+function isAllowedOrigin(origin: string): boolean {
+  return (
+    ALLOWED_ORIGINS.includes(origin) ||
+    ALLOWED_ORIGIN_SUFFIXES.some((suffix) => origin.endsWith(suffix))
+  );
+}
+
 function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed =
-    origin && (ALLOWED_ORIGINS.includes(origin) || origin.endsWith(".pages.dev"))
-      ? origin
-      : "https://voks.app";
+  const allowed = origin && isAllowedOrigin(origin) ? origin : "https://voks.app";
   return {
     "Access-Control-Allow-Origin": allowed,
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "content-type, range",
     "Access-Control-Expose-Headers": "content-length, content-range, accept-ranges",
     "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
   };
 }
 

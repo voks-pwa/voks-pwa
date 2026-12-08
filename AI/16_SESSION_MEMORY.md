@@ -200,3 +200,31 @@ Lima akar masalah dari log console yang sangat panjang:
 ### Catatan
 - Retention D1/D7 memakai window `max(days,30)` aktivitas yang sama; data sebelum tracking tersebut tidak tersedia (retention terisi sejak `activity_logs` aktif).
 - Play Count = jumlah `player_play` (bukan session unik) — konsisten dengan definisi sebelumnya.
+
+
+## 2026-12-08 — Pre-Release Audit Fixes & Voks Next Rebranding
+
+### Dikerjakan
+- **Voks Next Branding & Icons**: Salin `favicon-next.svg`, `icon-next.svg`, `logo-next.svg`, `logo-next-white.svg` dari `D:\Projects\voks-assets\branding` ke `public/`, jalankan `npm run generate:icons`, perbarui `index.html` (`lang="id"`, title/app title) dan `vite.config.ts` manifest (`Voks Next`).
+- **SW, XSS & Client Leaks**: Hapus cache `supabase-rest-cache` di `src/sw.ts`, perbaiki offline fallback dengan `matchPrecache("/offline.html")`, validasi same-origin pada `notificationclick`, sanitasi WP HTML dengan `DOMPurify` (`sanitizeHtml` di `src/utils/html.ts`), pindahkan `browserUseService.ts` ke Edge Function proxy, gate `missionRuntime` di `DEV`, bersihkan cache pada `logout()`, dan aktifkan `detectSessionInUrl` + `flowType: "pkce"` di `src/lib/supabase.ts`.
+- **Edge Functions & DB Security**: Tambah `requireSuperAdmin` di `_shared/adminAuth.ts`, perketat `admin-user-actions` (auth ban + actorId server), `admin-update-redemption` (UUID + `reward_redeems`), `send-push` (`requireAdmin`/secret), `recommendation-engine` (`getUser()`), `system-health` (`requireAdmin`), `admin-wp-stats` (`fetchWithRetry`), fail-closed di `payment-webhook`/`wp-notification-bridge`/`scheduler`, serta migrasi `20260909000000_security_hardening_rls_rpcs.sql` (`REVOKE EXECUTE` RPC internal & `apply_referral_code`).
+- **Missions, Referrals, Rewards, CWV, Lint & Tests**: Perbaiki `getDailyEarnings()` array parsing + WIB, batching `useListenMission`, `apply_referral_code` di `authService.ts`, unique `referenceId` di `redeemEngine.ts`, unlimited stock check di `walletValidationService.ts`, `manualChunks` (`vendor-charts`), `robots.txt` + `sitemap.xml`, `ErrorBoundary`, `Header.tsx` (`aria-label` + kontras), `OptimizedImage.tsx`, ESLint 0 errors, dan `missionEngine.test.ts` mock.
+
+### Verifikasi
+- `npm run check`: PASS (0 errors)
+- `npm run lint`: PASS (0 errors, 2 warnings)
+- `npm test`: PASS (7/7 files, 84/84 tests)
+- `npm run build`: PASS (3040 modules)
+- `npm run check:size`: PASS (2386 KiB / 3500 KiB limit)
+
+### Lanjutan P1 (2026-12-08)
+- **Icons & Splash Screen**: `scripts/generate-pwa-icons.mjs` membaca `public/icon-next.svg` (favicon tetap `favicon-next.svg`), regenerate `public/splash-screen.png` (1170x2532), tambah `apple-touch-startup-image` + `SplashScreen.tsx`.
+- **CWV & A11y**: Konversi `voks-vinyl-cover` ke WebP (22.02 kB), `PromoBanner` hero `lazy={false}` + `fetchPriority="high"`, `BottomSheet` dialog/Escape, `Toast` `aria-live`, `MissionsPage` `/reward-store`, `prefers-reduced-motion`, `ProfilePage` `useId()` labels, `RewardStorePage` search `aria-label`.
+- **Atomic Redeem, Listen Heartbeat & Live Studio**: Migrasi `20260910000000_atomic_redeem_and_listen_heartbeat.sql` (`redeem_reward_v2` dengan `FOR UPDATE` + `credit_listening_heartbeat`), konsolidasi `reward_redeems` di `rewardRedemptionRepository.ts` dan `admin-rewards`, Edge Function `listen-heartbeat`, `useListenMission` heartbeat 60s, `streakEngine` WIB, serta mount `LivePoll` + `LiveGiveaway` di `LiveStudioPage.tsx`.
+- **Verifikasi**: `check` PASS, `lint` 0 errors, `test` 84/84 PASS, `build` PASS, `check:size` 2393 KiB PASS.
+
+### Penyempurnaan Pra-Rilis Tambahan (2026-12-08)
+- **Security Headers & CORS**: Tambah `public/_headers` (CSP, HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy) dan hapus wildcard `.pages.dev` di `supabase/functions/_shared/cors.ts`.
+- **Song Request & Error Logging**: Migrasi `20260911000000_song_requests_and_client_errors.sql`, Edge Function `song-request` (rate limit 5 menit + optional AzuraCast webhook), komponen `SongRequestCard.tsx` di `LiveStudioPage.tsx`, tipe event `SONG_REQUEST`, dan logging error ke `client_error_logs` di `ErrorBoundary.tsx`.
+- **PWA Update Prompt, Media Session & SEO**: Tambah `PwaUpdatePrompt.tsx`, `navigator.mediaSession` + kontrol play/pause di `AudioPlayerCard.tsx`, `useDocumentTitle.ts` untuk judul/meta deskripsi dinamis, serta Edge Function `admin-sync-rewards` + perbaikan banner error di `RewardsCatalogPage.tsx`.
+- **Verifikasi**: `check` PASS, `lint` 0 errors, `test` 84/84 PASS, `build` PASS (3050 modul), `check:size` 2404 KiB PASS.

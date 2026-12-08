@@ -1,10 +1,11 @@
 import type { User } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase";
+import { queryClient } from "@/lib/query-client";
 import { isPilotAtCap } from "./pilotConfig";
 import { track } from "@/core/action-engine";
 import { getReferralCode, clearReferralCode } from "@/lib/referralStorage";
-import { findProfile, findProfileByReferralCode, updateProfileRow } from "@/features/profile/services/profileRepository";
+import { findProfile, updateProfileRow } from "@/features/profile/services/profileRepository";
 import { calculateProfileCompletion } from "@/features/profile/utils/profileCompletion";
 
 export async function syncAuthProfile(authUser: User) {
@@ -60,32 +61,23 @@ export async function processReferralAfterLogin(userId: string) {
   clearReferralCode();
 
   try {
-    const referrer = await findProfileByReferralCode(refCode);
-
-    if (!referrer || referrer.id === userId) return;
-
-    await supabase.rpc("set_referred_by", {
-      p_user_id: userId,
-      p_referrer_id: referrer.id,
+    const { data, error } = await supabase.rpc("apply_referral_code", {
+      p_code: refCode,
     });
 
-    const { count: existingCount } = await supabase
-      .from("referrals")
-      .select("*", { count: "exact", head: true })
-      .eq("referrer_id", referrer.id);
-
-    if (!existingCount) {
-      await supabase.from("referrals").insert({
-        referrer_id: referrer.id,
-        reward_granted: false,
-      });
+    if (error) {
+      console.error("[REFERRAL] apply_referral_code failed:", error.message);
+      return;
     }
 
-    track("REFERRAL_SUCCESS", referrer.id, {
-      referrer_id: referrer.id,
-      referred_id: userId,
-      timestamp: new Date().toISOString(),
-    });
+    const res = data as { success?: boolean; referrer_id?: string } | null;
+    if (res?.success && res.referrer_id) {
+      track("REFERRAL_SUCCESS", res.referrer_id, {
+        referrer_id: res.referrer_id,
+        referred_id: userId,
+        timestamp: new Date().toISOString(),
+      });
+    }
   } catch (err) {
     console.error("[REFERRAL] processing failed:", err);
   }
@@ -132,6 +124,12 @@ export async function logout() {
   sessionStorage.removeItem(
     "redirectAfterLogin"
   );
+
+  queryClient.clear();
+  if (typeof window !== "undefined" && "caches" in window) {
+    void caches.delete("supabase-rest-cache");
+    void caches.delete("navigation-cache");
+  }
 
   await supabase.auth.signOut();
 

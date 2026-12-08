@@ -4,7 +4,7 @@ interface AnalyticsSkeletonProps {
 
 export function AnalyticsSkeleton({ count = 4 }: AnalyticsSkeletonProps) {
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div className="h-10 w-48 animate-pulse rounded-xl bg-gray-200" />
       <div className="h-5 w-72 animate-pulse rounded-xl bg-gray-200" />
 

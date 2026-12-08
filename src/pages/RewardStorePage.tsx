@@ -8,6 +8,7 @@ import { RewardCard } from "@/features/rewards/components/RewardCard";
 import { RewardDetailSheet } from "@/features/rewards/components/RewardDetailSheet";
 
 import type { RewardAggregate } from "@/features/rewards/types/rewardAggregate";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 type SortKey = "priority" | "cost-asc" | "cost-desc" | "name-asc" | "name-desc";
 
@@ -58,6 +59,7 @@ function sortRewards(rewards: RewardAggregate[], sortKey: SortKey): RewardAggreg
 }
 
 export function RewardStorePage() {
+  useDocumentTitle("Reward Store", "Tukarkan VXP dengan berbagai hadiah menarik di Voks Next.");
   const { data: rewards = [], isLoading, isError } = useActiveRewardAggregate();
 
   const [selectedReward, setSelectedReward] =
@@ -234,6 +236,8 @@ export function RewardStorePage() {
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
               />
               <input
+                type="search"
+                aria-label="Search rewards"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search rewards..."

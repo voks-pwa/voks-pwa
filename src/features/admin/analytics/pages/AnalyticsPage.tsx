@@ -160,7 +160,7 @@ function KpiCard({ icon: Icon, label, value, sub }: {
         </div>
         <span className="text-sm font-medium text-gray-500">{label}</span>
       </div>
-      <p className="text-3xl font-black text-gray-900">{value}</p>
+      <p className="text-xl font-black sm:text-2xl text-gray-900">{value}</p>
       {sub && <p className="mt-1 text-xs text-gray-400">{sub}</p>}
     </div>
   );
@@ -212,13 +212,13 @@ function RetentionCard({ d1, d7 }: { d1: number | null; d7: number | null }) {
       </div>
       <div className="flex items-end gap-6">
         <div>
-          <p className="text-3xl font-black text-gray-900">
+          <p className="text-xl font-black sm:text-2xl text-gray-900">
             {d1 == null ? "—" : (d1 * 100).toFixed(0) + "%"}
           </p>
           <p className="mt-1 text-xs text-gray-400">Return next day (D1)</p>
         </div>
         <div>
-          <p className="text-3xl font-black text-gray-900">
+          <p className="text-xl font-black sm:text-2xl text-gray-900">
             {d7 == null ? "—" : (d7 * 100).toFixed(0) + "%"}
           </p>
           <p className="mt-1 text-xs text-gray-400">Return in 7 days (D7)</p>
@@ -356,9 +356,9 @@ export function AnalyticsPage() {
 
   if (!isLoading && !error && !hasAnyData) {
     return (
-      <div className="p-8">
+      <div className="p-4 sm:p-6">
         <div className="mb-6">
-          <h1 className="text-3xl font-black">Analytics</h1>
+          <h1 className="text-xl font-black sm:text-2xl">Analytics</h1>
           <p className="text-gray-500">Overview of platform metrics</p>
         </div>
         <AnalyticsEmptyState />
@@ -367,11 +367,11 @@ export function AnalyticsPage() {
   }
 
   return (
-    <div className="space-y-8 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black">Analytics</h1>
+          <h1 className="text-xl font-black sm:text-2xl">Analytics</h1>
           <p className="text-gray-500">Overview of platform metrics</p>
         </div>
         <div className="flex items-center gap-3">

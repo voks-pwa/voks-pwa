@@ -139,10 +139,10 @@ export function RewardsCatalogPage() {
   }
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black">
+          <h1 className="text-xl font-black sm:text-2xl">
             Reward Catalog
           </h1>
           <p className="text-gray-500">
@@ -164,13 +164,13 @@ export function RewardsCatalogPage() {
         </button>
       </div>
 
-      {syncMutation.data && (
+      {syncMutation.data && !syncMutation.data.failed && (
         <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">
           Synced: {syncMutation.data.catalog} rewards, {syncMutation.data.inventory} inventory items
         </div>
       )}
 
-      {syncMutation.isError && (
+      {(syncMutation.isError || syncMutation.data?.failed) && (
         <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
           Sync failed. Please try again.
         </div>

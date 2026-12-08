@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { precacheAndRoute, cleanupOutdatedCaches } from "workbox-precaching";
+import { precacheAndRoute, cleanupOutdatedCaches, matchPrecache } from "workbox-precaching";
 import { registerRoute, NavigationRoute, setCatchHandler } from "workbox-routing";
 import { NetworkFirst, StaleWhileRevalidate } from "workbox-strategies";
 import { ExpirationPlugin } from "workbox-expiration";
@@ -52,20 +52,12 @@ registerRoute(
     plugins: [new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: 86400 }), new CacheableResponsePlugin({ statuses: [0, 200] })],
   }),
 );
-registerRoute(
-  /^https:\/\/.*\.supabase\.co\/rest\/v1\/.*/i,
-  new StaleWhileRevalidate({
-    cacheName: "supabase-rest-cache",
-    plugins: [new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: 3600 }), new CacheableResponsePlugin({ statuses: [0, 200] })],
-  }),
-);
 
 // Never let a cache miss + network failure reject the FetchEvent (avoids the
 // "no-response / promise was rejected" flood). Return a graceful fallback instead.
 setCatchHandler(async ({ request }) => {
   if (request.destination === "document") {
-    const cache = await caches.open("navigation-cache");
-    const offline = await cache.match("/offline.html");
+    const offline = await matchPrecache("/offline.html");
     if (offline) return offline;
   }
   return new Response(JSON.stringify({ offline: true }), {
@@ -78,12 +70,12 @@ setCatchHandler(async ({ request }) => {
 self.addEventListener("push", (event) => {
   const data = (() => {
     try {
-      return event.data?.json() ?? { title: "Voks Radio", body: event.data?.text() ?? "Update baru dari Voks" };
+      return event.data?.json() ?? { title: "Voks Next", body: event.data?.text() ?? "Update baru dari Voks Next" };
     } catch {
-      return { title: "Voks Radio", body: event.data?.text() ?? "Update baru" };
+      return { title: "Voks Next", body: event.data?.text() ?? "Update baru" };
     }
   })();
-  const title = (data.title as string) ?? "Voks Radio";
+  const title = (data.title as string) ?? "Voks Next";
   const options = {
     body: (data.body as string) ?? (data.message as string) ?? "",
     icon: "/icon-192.png",
@@ -97,14 +89,26 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data as { url?: string } | undefined)?.url ?? "/";
+  const rawUrl = (event.notification.data as { url?: string } | undefined)?.url ?? "/";
+  const safeUrl = (() => {
+    try {
+      const parsed = new URL(rawUrl, self.location.origin);
+      return parsed.origin === self.location.origin ? `${parsed.pathname}${parsed.search}${parsed.hash}` : "/";
+    } catch {
+      return "/";
+    }
+  })();
   event.waitUntil(
     (async () => {
       const allClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       for (const c of allClients) {
-        if (c.url.includes(self.location.origin) && "focus" in c) return (c as WindowClient).focus();
+        if (c.url.includes(self.location.origin) && "focus" in c) {
+          const wc = c as WindowClient;
+          if ("navigate" in wc) await wc.navigate(safeUrl);
+          return wc.focus();
+        }
       }
-      if (self.clients.openWindow) return self.clients.openWindow(url);
+      if (self.clients.openWindow) return self.clients.openWindow(safeUrl);
     })(),
   );
 });

@@ -2,7 +2,9 @@ import { getStreak, upsertStreak } from "../repositories/streakRepository";
 import type { UserStreak } from "../types";
 
 function todayDate(): string {
-  return new Date().toISOString().split("T")[0];
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
 }
 
 function daysBetween(a: string, b: string): number {

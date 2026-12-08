@@ -1,9 +1,24 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { corsHeaders } from "../_shared/cors.ts";
+import { requireAdmin } from "../_shared/adminAuth.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const internalSecret = Deno.env.get("INTERNAL_PUSH_SECRET");
+  const providedSecret = req.headers.get("x-internal-secret");
+  const hasInternalSecret = Boolean(internalSecret && providedSecret && providedSecret === internalSecret);
+
+  if (!hasInternalSecret) {
+    const authResult = await requireAdmin(req.headers.get("Authorization"));
+    if ("error" in authResult) {
+      return new Response(await authResult.error.text(), {
+        status: authResult.error.status,
+        headers: corsHeaders,
+      });
+    }
+  }
 
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
   const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -31,10 +46,12 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ success: false, error: "userId required" }), { status: 400, headers: corsHeaders });
     }
 
+    const rawUrl = url ?? "/";
+    const safeUrl = rawUrl.startsWith("/") && !rawUrl.startsWith("//") ? rawUrl : "/";
     const payload = JSON.stringify({
-      title: title ?? "Voks Radio",
-      body: msgBody ?? message ?? "Update baru dari Voks",
-      url: url ?? "/",
+      title: title ?? "Voks Next",
+      body: msgBody ?? message ?? "Update baru dari Voks Next",
+      url: safeUrl,
       tag: tag ?? "voks-push",
     });
 

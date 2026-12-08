@@ -4,6 +4,21 @@ const VOKS_SONG_UPDATE_URL = "https://voksradio.com/song_update.php";
 const AZURACAST_URL = "https://a7.alhastream.com/api/nowplaying/42";
 const AZURACAST_HTTP_URL = "http://a7.alhastream.com:81/api/nowplaying/42";
 
+function upgradeAzuraCastUrls(value: unknown): unknown {
+  if (typeof value === "string") {
+    return value.startsWith("http://a7.alhastream.com/")
+      ? value.replace("http://", "https://")
+      : value;
+  }
+  if (Array.isArray(value)) return value.map(upgradeAzuraCastUrls);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, upgradeAzuraCastUrls(v)]),
+    );
+  }
+  return value;
+}
+
 function parseSongUpdateHtml(html: string): { raw: string; artist: string | null; title: string | null } {
   // Extract <div id="main">...<br /> content
   const match = html.match(/<div[^>]*id=["']main["'][^>]*>([\s\S]*?)<br\s*\/?>/i);
@@ -86,7 +101,7 @@ Deno.serve(async (req) => {
         success: true,
         timestamp: new Date().toISOString(),
         songUpdate,
-        azuracast,
+        azuracast: upgradeAzuraCastUrls(azuracast),
         errors: {
           songUpdate: songUpdateError,
           azuracast: azuracastError,

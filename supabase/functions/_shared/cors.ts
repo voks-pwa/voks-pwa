@@ -4,15 +4,28 @@ const ALLOWED_ORIGINS = [
   "http://127.0.0.1:5173",
   "http://localhost:3000",
   "https://voks-pwa.pages.dev",
+  "https://voks.pages.dev",
   "https://voks.app",
+  "https://app.voksradio.com",
+  "https://voksradio.com",
 ];
 
+// Origins matched by suffix (any subdomain of these registrable domains).
+const ALLOWED_ORIGIN_SUFFIXES = [".voks.app", ".voksradio.com"];
+
+function isAllowedOrigin(requestOrigin: string): boolean {
+  return (
+    requestOrigin.startsWith("http://localhost:") ||
+    requestOrigin.startsWith("http://127.0.0.1:") ||
+    ALLOWED_ORIGINS.includes(requestOrigin) ||
+    ALLOWED_ORIGIN_SUFFIXES.some((suffix) => requestOrigin.endsWith(suffix))
+  );
+}
+
 export function getCorsHeaders(requestOrigin?: string | null): Record<string, string> {
-  const origin = requestOrigin && ALLOWED_ORIGINS.includes(requestOrigin)
+  const origin = requestOrigin && isAllowedOrigin(requestOrigin)
     ? requestOrigin
-    : requestOrigin?.endsWith(".pages.dev")
-      ? requestOrigin
-      : "https://voks.app";
+    : "https://voks.app";
   return {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-webhook-signature, x-scheduler-secret",

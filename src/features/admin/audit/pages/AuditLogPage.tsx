@@ -16,9 +16,9 @@ export default function AuditLogPage() {
   );
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-black">Audit Log</h1>
+        <h1 className="text-xl font-black sm:text-2xl">Audit Log</h1>
         <button
           onClick={() => refetch()}
           className="flex items-center gap-2 rounded-xl bg-gray-100 px-4 py-2 text-sm font-medium hover:bg-gray-200"

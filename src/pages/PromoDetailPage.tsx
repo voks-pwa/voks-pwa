@@ -2,11 +2,14 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { usePromo } from "@/hooks/usePromo";
 import { handleDeepLink } from "@/utils/deepLink";
+import { sanitizeHtml } from "@/utils/html";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 export function PromoDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { data: promo, isLoading, isError } = usePromo(slug);
+  useDocumentTitle(promo?.title?.rendered ?? "Detail Promo");
 
   if (isLoading) {
     return (
@@ -73,7 +76,7 @@ export function PromoDetailPage() {
         {promo.content?.rendered && (
           <div
             className="prose prose-sm max-w-none text-gray-600"
-            dangerouslySetInnerHTML={{ __html: promo.content.rendered }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(promo.content.rendered) }}
           />
         )}
 

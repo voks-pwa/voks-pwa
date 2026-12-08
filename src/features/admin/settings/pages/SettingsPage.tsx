@@ -122,9 +122,9 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="space-y-8 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
       <div>
-        <h1 className="text-3xl font-black">Settings</h1>
+        <h1 className="text-xl font-black sm:text-2xl">Settings</h1>
         <p className="text-gray-500">Manage your profile and platform configuration</p>
       </div>
 

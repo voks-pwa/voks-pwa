@@ -9,6 +9,7 @@ const {
   mockAutoClaimIfEligible,
   mockRepeatMissionIfNeeded,
   mockGetRuntime,
+  mockGetMissionProgress,
   mockUpdateResetDate,
   mockSetProgress,
   mockAddNotification,
@@ -21,6 +22,7 @@ const {
   mockAutoClaimIfEligible: vi.fn(),
   mockRepeatMissionIfNeeded: vi.fn(),
   mockGetRuntime: vi.fn(),
+  mockGetMissionProgress: vi.fn(),
   mockUpdateResetDate: vi.fn(),
   mockSetProgress: vi.fn(),
   mockAddNotification: vi.fn(),
@@ -31,6 +33,9 @@ vi.mock('@/features/missions/services/missionWP', () => ({ getMission: mockGetMi
 vi.mock('@/features/missions/services/missionRuntime', () => ({
   getRuntime: mockGetRuntime,
   updateResetDate: mockUpdateResetDate,
+}))
+vi.mock('@/features/missions/repositories/missionProgressRepository', () => ({
+  getMissionProgress: mockGetMissionProgress,
 }))
 vi.mock('@/features/missions/services/missionProgressService', () => ({
   processMissionProgress: mockProcessMissionProgress,
@@ -66,7 +71,10 @@ function makeMission(overrides?: Partial<MissionConfig>): MissionConfig {
   }
 }
 
-beforeEach(() => { vi.clearAllMocks() })
+beforeEach(() => {
+  vi.clearAllMocks()
+  mockGetMissionProgress.mockResolvedValue(null)
+})
 
 describe('missionEngine — validation guards', () => {
   it('returns blocked when userId is empty', async () => {

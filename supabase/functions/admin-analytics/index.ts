@@ -463,12 +463,14 @@ Deno.serve(async (req) => {
       console.log("[admin-analytics] AZURACAST_API_KEY present:", !!azuraKey);
 
       let fetchUrl = "";
-      if (legacyUrl) {
-        fetchUrl = legacyUrl;
-        console.log("[admin-analytics] Using legacy AZURACAST_API_URL");
-      } else if (azuraBaseUrl && azuraStationId) {
+      if (azuraBaseUrl && azuraStationId) {
         fetchUrl = `${azuraBaseUrl.replace(/\/$/, "")}/api/station/${azuraStationId}/listeners`;
         console.log("[admin-analytics] Using constructed URL from AZURACAST_URL + AZURACAST_STATION_ID");
+      } else if (legacyUrl) {
+        fetchUrl = legacyUrl.endsWith("/listeners")
+          ? legacyUrl
+          : `${legacyUrl.replace(/\/$/, "")}/station/${azuraStationId || "42"}/listeners`;
+        console.log("[admin-analytics] Using legacy AZURACAST_API_URL");
       }
 
       if (!fetchUrl || !azuraKey) {
@@ -648,10 +650,12 @@ Deno.serve(async (req) => {
       const azuraKey = Deno.env.get("AZURACAST_API_KEY") ?? "";
 
       let nowplayingUrl = "";
-      if (legacyUrl) {
-        nowplayingUrl = legacyUrl.replace(/\/listeners$/, "/nowplaying");
-      } else if (azuraBaseUrl && azuraStationId) {
+      if (azuraBaseUrl && azuraStationId) {
         nowplayingUrl = `${azuraBaseUrl.replace(/\/$/, "")}/api/station/${azuraStationId}/nowplaying`;
+      } else if (legacyUrl) {
+        nowplayingUrl = legacyUrl.endsWith("/listeners")
+          ? legacyUrl.replace(/\/listeners$/, "/nowplaying")
+          : `${legacyUrl.replace(/\/$/, "")}/nowplaying/${azuraStationId || "42"}`;
       }
 
       if (nowplayingUrl && azuraKey) {

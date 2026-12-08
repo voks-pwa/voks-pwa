@@ -56,11 +56,11 @@ export default function RewardRedemptionsPage() {
   }
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-4 p-4 sm:p-6">
 
       <div>
 
-        <h1 className="text-3xl font-black">
+        <h1 className="text-xl font-black sm:text-2xl">
           Reward Redemptions
         </h1>
 

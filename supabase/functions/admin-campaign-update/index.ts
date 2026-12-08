@@ -1,4 +1,3 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod";
 import { requireAdmin } from "../_shared/adminAuth.ts";
 import { corsHeaders } from "../_shared/cors.ts";
@@ -21,11 +20,6 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("authorization");
   const adminCheck = await requireAdmin(authHeader);
   if ("error" in adminCheck) return adminCheck.error;
-
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-  );
 
   try {
     const rawBody = await req.text().catch(() => null);

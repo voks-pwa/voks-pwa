@@ -6,8 +6,8 @@ export default function RecommendationPage() {
   const { data: popularRewards, isLoading: rLoading } = usePopularRewards(10);
 
   return (
-    <div className="space-y-6 p-8">
-      <h1 className="text-3xl font-black">AI & Recommendation</h1>
+    <div className="space-y-4 p-4 sm:p-6">
+      <h1 className="text-xl font-black sm:text-2xl">AI & Recommendation</h1>
 
       <div className="grid grid-cols-2 gap-6">
         <div className="rounded-2xl border bg-white p-6">

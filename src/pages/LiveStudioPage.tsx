@@ -4,6 +4,9 @@ import { ChevronLeft, Radio, Music, Calendar, Clock, MessageCircle, Info, List, 
 import { LiveStudioPlayer } from "@/components/live/LiveStudioPlayer";
 import { LiveChat } from "@/features/live/components/LiveChat";
 import { LiveReactions } from "@/features/live/components/LiveReactions";
+import { LivePoll } from "@/features/live/components/LivePoll";
+import { LiveGiveaway } from "@/features/live/components/LiveGiveaway";
+import { SongRequestCard } from "@/features/live/components/SongRequestCard";
 import { useCurrentProgram } from "@/hooks/useCurrentProgram";
 import { usePrograms } from "@/hooks/usePrograms";
 import { useAuth } from "@/features/auth/useAuth";
@@ -13,6 +16,8 @@ import { useNowPlaying } from "@/hooks/use-now-playing";
 import { useSongUpdate } from "@/hooks/use-song-update";
 import { getDisplayTrack } from "@/lib/now-playing";
 import logoNextWhite from "@/assets/branding/voks-next-white.svg";
+import { sanitizeHtml } from "@/utils/html";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 type Tab = "chat" | "info" | "schedule";
 
@@ -23,6 +28,7 @@ const TABS = [
 ];
 
 export function LiveStudioPage() {
+  useDocumentTitle("Live Studio", "Tonton dan dengarkan siaran langsung Voks Next secara real-time.");
   const { user } = useAuth();
   const currentProgram = useCurrentProgram();
   const { data: programs } = usePrograms();
@@ -130,13 +136,18 @@ export function LiveStudioPage() {
 
       <div className="mt-4">
         {activeTab === "chat" && (
-          <div>
+          <div className="space-y-3">
+            <div className="rounded-2xl bg-gray-900/90 space-y-3 empty:hidden">
+              <LivePoll userId={user?.id} />
+              <LiveGiveaway userId={user?.id} />
+            </div>
             <div className="h-[500px] lg:h-[600px]">
               <LiveChat />
             </div>
             <div className="mt-3">
               <LiveReactions userId={user?.id} />
             </div>
+            <SongRequestCard userId={user?.id} />
           </div>
         )}
 
@@ -177,7 +188,7 @@ export function LiveStudioPage() {
               {currentProgram.content?.rendered && (
                 <div
                   className="mt-4 border-t border-gray-100 pt-4 text-sm leading-relaxed text-gray-600"
-                  dangerouslySetInnerHTML={{ __html: currentProgram.content.rendered }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(currentProgram.content.rendered) }}
                 />
               )}
             </div>

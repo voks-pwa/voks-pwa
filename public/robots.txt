@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /profile
+Disallow: /notifications
+
+Sitemap: https://voks.pages.dev/sitemap.xml

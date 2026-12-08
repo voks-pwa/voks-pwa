@@ -15,7 +15,7 @@ import { useCurrentProgram } from "@/hooks/useCurrentProgram";
 
 import { usePlayerStore } from "@/stores/player-store";
 
-import fallbackCover from "@/assets/branding/voks-vinyl-cover.jpg";
+import fallbackCover from "@/assets/branding/voks-vinyl-cover.webp";
 
 import { useAuth } from "@/features/auth/useAuth";
 
@@ -117,6 +117,27 @@ export const AudioPlayerCard = memo(function AudioPlayerCard({
     setStreamUrl,
   ]);
 
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: displayTrack.title || "Voks Next Live",
+      artist: displayTrack.artist || "Voks Next",
+      album: currentProgram?.title?.rendered || "Voks Radio Bandung",
+      artwork: [
+        { src: programArtwork || "/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+    });
+    navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
+
+    navigator.mediaSession.setActionHandler("play", () => {
+      if (!usePlayerStore.getState().isPlaying) toggle();
+    });
+    navigator.mediaSession.setActionHandler("pause", () => {
+      if (usePlayerStore.getState().isPlaying) toggle();
+    });
+  }, [displayTrack.title, displayTrack.artist, currentProgram?.title?.rendered, programArtwork, isPlaying, toggle]);
+
   const volume =
     usePlayerStore(
       state => state.volume
@@ -149,17 +170,23 @@ export const AudioPlayerCard = memo(function AudioPlayerCard({
           <div className="flex items-center gap-2">
             <LiveStatusBadge isOnline={isOnline} isLive={displayTrack.isLive} />
             {isPlaying && !isError && (
-              <span className="hidden items-center gap-1 sm:inline-flex">
-                <span className="flex gap-[2px]">
-                  <span className="h-2.5 w-[2px] animate-[equalizer_0.8s_ease-in-out_infinite] rounded-full bg-[#bda752]" />
-                  <span className="h-2.5 w-[2px] animate-[equalizer_0.8s_0.2s_ease-in-out_infinite] rounded-full bg-[#bda752]" />
-                  <span className="h-2.5 w-[2px] animate-[equalizer_0.8s_0.4s_ease-in-out_infinite] rounded-full bg-[#bda752]" />
+              <span className="inline-flex items-center gap-1" aria-hidden="true">
+                <span className="flex items-end gap-[2.5px] h-3.5">
+                  <span className="h-3 w-[2.5px] origin-bottom animate-[equalizer_0.75s_ease-in-out_infinite] rounded-full bg-[#bda752]" />
+                  <span className="h-3.5 w-[2.5px] origin-bottom animate-[equalizer_0.75s_0.18s_ease-in-out_infinite] rounded-full bg-[#bda752]" />
+                  <span className="h-2.5 w-[2.5px] origin-bottom animate-[equalizer_0.75s_0.34s_ease-in-out_infinite] rounded-full bg-[#bda752]" />
+                  <span className="h-3 w-[2.5px] origin-bottom animate-[equalizer_0.75s_0.5s_ease-in-out_infinite] rounded-full bg-[#bda752]" />
                 </span>
               </span>
             )}
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-50 px-2.5 py-1 text-[11px] font-medium text-gray-500">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-50 px-2.5 py-1 text-[11px] font-medium text-gray-600">
+            <span className="relative flex h-2 w-2">
+              {isOnline && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              )}
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
             {listenerCount.toLocaleString()} listeners
           </span>
         </div>

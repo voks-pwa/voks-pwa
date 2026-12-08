@@ -14,10 +14,6 @@ const updateSettingsSchema = z.object({
   settings: z.record(z.unknown()).optional(),
 });
 
-const getSchema = z.object({
-  action: z.literal("get").default("get"),
-});
-
 Deno.serve(async (req) => {
   console.log("[admin-settings] ▶ request", req.method, req.url);
 

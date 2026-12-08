@@ -5,19 +5,19 @@ import {
 import { recordDailyActivity } from "./streakEngine";
 import { grantReward } from "@/core/reward-engine";
 import { track } from "@/core/action-engine/engine";
-import { calculateXP } from "@/features/economy/services/economyEngine";
 
-export async function loginRewardForStreak(userId: string, streakDay: number): Promise<number> {
-  const dailyCalc = await calculateXP({ source: "DAILY_LOGIN", userId, context: { streakDay } });
-  const streakCalc = await calculateXP({ source: "STREAK_LOGIN", userId, context: { streakDay } });
+const STREAK_7_REWARDS = [10, 15, 20, 25, 30, 40, 60] as const;
 
-  const value = dailyCalc.finalXP + (streakDay - 1) * streakCalc.finalXP;
-
-  return value;
+export async function loginRewardForStreak(_userId: string, streakDay: number): Promise<number> {
+  const safeDay = Math.max(1, streakDay);
+  const index = (safeDay - 1) % STREAK_7_REWARDS.length;
+  return STREAK_7_REWARDS[index];
 }
 
 export async function processDailyLoginReward(userId: string): Promise<void> {
-  const today = new Date().toISOString().split("T")[0];
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
 
   const existing = await getLoginRewardForDate(userId, today);
   if (existing) return;

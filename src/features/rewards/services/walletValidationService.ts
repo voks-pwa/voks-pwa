@@ -22,7 +22,7 @@ export async function validateRewardEligibility(
     return { eligible: false, reason: "Reward Inactive" };
   }
 
-  if (reward.stock <= 0 && reward.available <= 0) {
+  if (reward.inventory_mode !== "unlimited" && reward.stock <= 0 && reward.available <= 0) {
     return { eligible: false, reason: "Reward Sold Out" };
   }
 

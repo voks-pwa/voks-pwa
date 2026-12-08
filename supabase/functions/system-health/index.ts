@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { requireAdmin } from "../_shared/adminAuth.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 
 const WP_API_URL =
@@ -12,19 +13,13 @@ Deno.serve(async (req) => {
   }
 
   const authHeader = req.headers.get("authorization");
-  if (!authHeader) {
-    console.warn("[system-health] missing authorization");
-    return new Response(
-      JSON.stringify({ success: false, error: "Missing authorization" }),
-      { status: 401, headers: corsHeaders },
-    );
-  }
+  const adminCheck = await requireAdmin(authHeader);
+  if ("error" in adminCheck) return adminCheck.error;
 
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-      { global: { headers: { authorization: authHeader } } },
     );
 
     console.log("[system-health] checking database health");

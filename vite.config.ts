@@ -44,15 +44,14 @@ export default defineConfig({
         'icon-512.png',
         'maskable-192.png',
         'maskable-512.png',
-        'manifest.webmanifest',
         'offline.html',
       ],
 
       manifest: {
         id: '/',
-        name: 'Voks Radio — New Experience Transformation',
-        short_name: 'Voks',
-        description: 'Voks Radio Bandung — live streaming, podcast, missions & rewards.',
+        name: 'Voks Next — New Experience Transformation',
+        short_name: 'Voks Next',
+        description: 'Voks Next (Voks Radio Bandung) — live streaming, podcast, missions & rewards.',
         start_url: '/?source=pwa',
         scope: '/',
         display: 'standalone',
@@ -70,12 +69,12 @@ export default defineConfig({
           { name: 'Programs', short_name: 'Program', description: 'Jelajahi semua program', url: '/programs', icons: [{ src: '/icon-192.png', sizes: '192x192' }] },
         ],
         screenshots: [
-          { src: '/splash-screen.png', sizes: '2048x2732', type: 'image/png', form_factor: 'wide' as const, label: 'Voks Home' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', form_factor: 'narrow' as const, label: 'Voks Icon' },
+          { src: '/splash-screen.png', sizes: '1170x2532', type: 'image/png', form_factor: 'narrow' as const, label: 'Voks Next Home' },
         ],
         share_target: {
           action: '/share',
           method: 'GET',
+          enctype: 'application/x-www-form-urlencoded',
           params: { title: 'title', text: 'text', url: 'url' },
         } as never,
         icons: [
@@ -111,97 +110,6 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2,webmanifest}'],
       },
 
-      workbox: {
-        navigateFallback: 'offline.html',
-
-        navigateFallbackDenylist: [/^\/api\//, /^\/functions\//],
-
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/a7\.alhastream\.com\/.*/i,
-
-            handler: 'NetworkFirst',
-
-            options: {
-              cacheName: 'azuracast-api-cache',
-
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 5,
-              },
-
-              networkTimeoutSeconds: 5,
-
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-          {
-            urlPattern: /^http:\/\/a7\.alhastream\.com:81\/.*/i,
-
-            handler: 'NetworkFirst',
-
-            options: {
-              cacheName: 'azuracast-api-cache-http',
-
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 5,
-              },
-
-              networkTimeoutSeconds: 5,
-
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/voksradio\.com\/wp-json\/wp\/v2\/notification.*/i,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'wp-notification-cache',
-              expiration: {
-                maxEntries: 20,
-                maxAgeSeconds: 60,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/voksradio\.com\/wp-json\/.*/i,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'wordpress-api-cache',
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/.*/i,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'supabase-rest-cache',
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-        ],
-      },
-
       devOptions: {
         enabled: false,
         navigateFallback: 'index.html',
@@ -214,7 +122,11 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
+          if (
+            id.includes('node_modules/react-dom') ||
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-is')
+          ) {
             return 'vendor-react';
           }
           if (id.includes('node_modules/react-router-dom')) {
@@ -225,12 +137,6 @@ export default defineConfig({
           }
           if (id.includes('node_modules/@supabase/supabase-js')) {
             return 'vendor-supabase';
-          }
-          if (id.includes('node_modules/recharts')) {
-            return 'vendor-charts';
-          }
-          if (id.includes('node_modules/pdfjs-dist') || id.includes('node_modules/pdf-parse')) {
-            return 'vendor-pdf';
           }
           if (id.includes('node_modules/swiper')) {
             return 'vendor-swiper';

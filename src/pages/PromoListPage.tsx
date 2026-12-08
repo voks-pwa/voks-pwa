@@ -7,8 +7,11 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { handleDeepLink } from "@/utils/deepLink";
+import { sanitizeHtml } from "@/utils/html";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 export function PromoListPage() {
+  useDocumentTitle("Promo", "Promo dan penawaran spesial terbaru dari Voks Next.");
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: promos, isLoading, isError, refetch } = usePromos();
@@ -99,7 +102,7 @@ export function PromoListPage() {
                     {promo.excerpt?.rendered && (
                       <p
                         className="mt-1 text-xs text-gray-500 line-clamp-2"
-                        dangerouslySetInnerHTML={{ __html: promo.excerpt.rendered }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(promo.excerpt.rendered) }}
                       />
                     )}
                   </div>

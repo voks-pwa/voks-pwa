@@ -43,7 +43,10 @@ export function RewardCard({
         border
         ${expired ? "border-gray-200 opacity-60" : "border-gray-100"}
         overflow-hidden
-        transition
+        transition-all
+        duration-200
+        hover:shadow-md
+        hover:-translate-y-0.5
         active:scale-[0.98]
       `}
     >
@@ -71,11 +74,24 @@ export function RewardCard({
           </span>
         </div>
 
-        <div className="absolute right-4 top-4">
+        <div className="absolute right-4 top-4 flex items-center gap-1.5">
+          {!expired && reward.inventory_mode !== "unlimited" && reward.available > 0 && reward.available <= 5 && (
+            <span className="rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+              Sisa {reward.available}
+            </span>
+          )}
           <span
-            className={`rounded-full px-3 py-1 text-xs font-bold ${expired ? "bg-gray-200 text-gray-600" : "bg-green-100 text-green-700"}`}
+            className={`rounded-full px-3 py-1 text-xs font-bold shadow-sm ${
+              expired
+                ? "bg-gray-200 text-gray-700"
+                : reward.inventory_mode !== "unlimited" && reward.available <= 0
+                  ? "bg-red-600 text-white"
+                  : "bg-emerald-600 text-white"
+            }`}
           >
-            {reward.sponsor || (reward.reward_active ? "Available" : "Inactive")}
+            {reward.inventory_mode !== "unlimited" && reward.available <= 0
+              ? "Habis"
+              : reward.sponsor || (reward.reward_active ? "Tersedia" : "Nonaktif")}
           </span>
         </div>
 
@@ -98,20 +114,20 @@ export function RewardCard({
         <div className="mt-5 flex justify-between">
 
           <div>
-            <p className="text-xs uppercase text-gray-400">
+            <p className="text-xs font-medium uppercase text-gray-500">
               Cost
             </p>
-            <p className="font-black text-[#bda752]">
-              {reward.cost} VXP
+            <p className="font-black text-[#8f792a]">
+              {reward.cost.toLocaleString()} VXP
             </p>
           </div>
 
           <div className="text-right">
-            <p className="text-xs uppercase text-gray-400">
+            <p className="text-xs font-medium uppercase text-gray-500">
               Stock
             </p>
-            <p className="font-bold">
-              {reward.available}
+            <p className="font-bold text-gray-900">
+              {reward.inventory_mode === "unlimited" ? "Unlimited" : reward.available}
             </p>
           </div>
 

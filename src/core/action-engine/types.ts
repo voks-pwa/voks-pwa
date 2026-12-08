@@ -27,7 +27,8 @@ export type ActionEventName =
    | "FAVORITE_PROGRAM"
    | "FAVORITE_ANNOUNCER"
    | "PAGE_VIEW"
-   | "BANNER_CLICK";
+   | "BANNER_CLICK"
+   | "SONG_REQUEST";
 
 export interface ActionEventPayloads {
   USER_LOGIN: { at: string };
@@ -59,6 +60,7 @@ export interface ActionEventPayloads {
   FAVORITE_ANNOUNCER: { target_id: string; timestamp: string };
   PAGE_VIEW: { path: string; page: string; timestamp: string };
   BANNER_CLICK: { promo_id: number | string; promo_title: string; position: string; timestamp: string };
+  SONG_REQUEST: { song_title: string; artist: string };
 }
 
 export interface ActionEvent<T extends ActionEventName = ActionEventName> {

@@ -16,23 +16,15 @@ export const OptimizedImage = memo(function OptimizedImage({
   ...rest
 }: Props) {
   return (
-    <picture>
-      {src.endsWith('.svg') ? null : (
-        <>
-          <source srcSet={src} type="image/webp" />
-          <source srcSet={src} type="image/avif" />
-        </>
-      )}
-      <img
-        {...rest}
-        src={src}
-        alt={alt}
-        className={className}
-        width={width}
-        height={height}
-        loading={lazy ? "lazy" : "eager"}
-        decoding="async"
-      />
-    </picture>
+    <img
+      {...rest}
+      src={src}
+      alt={alt}
+      className={className}
+      width={width}
+      height={height}
+      loading={lazy ? "lazy" : "eager"}
+      decoding="async"
+    />
   );
 });

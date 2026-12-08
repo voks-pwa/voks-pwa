@@ -16,8 +16,8 @@ export default function NotificationComposerPage() {
   const send = useSendNotification();
 
   return (
-    <div className="space-y-6 p-8">
-      <h1 className="text-3xl font-black">Notification Composer</h1>
+    <div className="space-y-4 p-4 sm:p-6">
+      <h1 className="text-xl font-black sm:text-2xl">Notification Composer</h1>
 
       <div className="max-w-2xl rounded-2xl border bg-white p-6">
         <div className="space-y-4">

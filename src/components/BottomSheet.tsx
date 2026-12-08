@@ -1,16 +1,27 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 interface BottomSheetProps {
   open: boolean;
   onClose: () => void;
+  title?: string;
   children: ReactNode;
 }
 
 export function BottomSheet({
   open,
   onClose,
+  title = "Detail",
   children,
 }: BottomSheetProps) {
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   return (
     <>
       {/* Overlay */}
@@ -36,6 +47,10 @@ export function BottomSheet({
       {/* Sheet */}
 
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        aria-hidden={!open}
         className={`
           fixed
           bottom-0
@@ -55,6 +70,7 @@ export function BottomSheet({
 
           transition-transform
           duration-300
+          ease-out
 
           ${
             open

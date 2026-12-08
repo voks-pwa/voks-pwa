@@ -35,18 +35,24 @@ function detectPlatform(ua: string): string {
 }
 
 function formatDuration(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
+  const safe = Number.isFinite(Number(seconds)) && Number(seconds) > 0 ? Number(seconds) : 0;
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;
 }
 
-function formatConnectedAt(dateStr: string): string {
+function formatConnectedAt(dateStr: string | number): string {
   try {
-    const d = new Date(dateStr);
-    return d.toLocaleString();
+    if (dateStr == null || dateStr === "") return "-";
+    const num = Number(dateStr);
+    const d = Number.isFinite(num)
+      ? new Date(num < 1e12 ? num * 1000 : num)
+      : new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return String(dateStr);
+    return d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
   } catch {
-    return dateStr;
+    return String(dateStr);
   }
 }
 

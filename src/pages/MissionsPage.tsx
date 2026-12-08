@@ -5,8 +5,10 @@ import { MissionHeader } from "@/features/missions/components/MissionHeader";
 import { MissionStreak7 } from "@/features/missions/components/MissionStreak7";
 import { MissionList } from "@/features/missions/components/MissionList";
 import { MissionHistory } from "@/features/missions/components/MissionHistory";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 export function MissionsPage() {
+  useDocumentTitle("Misi & Poin", "Selesaikan misi harian, pertahankan streak 7 hari, dan kumpulkan VXP di Voks Next.");
   const navigate = useNavigate();
   const { data: profile } = useProfile();
 
@@ -33,10 +35,12 @@ export function MissionsPage() {
               </span>
             )}
             {/* JALAN PINTAS KE REWARD STORE (IKON GIFT) */}
-            <button 
-              onClick={() => navigate('/rewards')}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-50 text-[#bda752] border border-amber-100/50 hover:bg-amber-100/50 transition-colors"
+            <button
+              type="button"
+              onClick={() => navigate('/reward-store')}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-50 text-[#8f792a] border border-amber-100/50 hover:bg-amber-100/50 transition-colors"
               title="Reward Store"
+              aria-label="Reward Store"
             >
               <Gift size={18} />
             </button>
