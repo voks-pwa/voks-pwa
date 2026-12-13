@@ -42,6 +42,32 @@ if (import.meta.env.DEV && typeof navigator !== 'undefined' && 'serviceWorker' i
   }
 }
 
+/*
+  A deploy replaces the hashed chunks that the open tab still references.
+  When a lazy route chunk then fails to load, Vite fires `vite:preloadError`
+  and React Router has no screen to show. Reload once (guarded by a short
+  window) so the tab picks up the new index.html instead of going blank.
+*/
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (event) => {
+    event.preventDefault();
+    const key = "voks:preload-reload-at";
+    let lastReload = 0;
+    try {
+      lastReload = Number(window.sessionStorage.getItem(key) ?? "0");
+    } catch {
+      // sessionStorage can be unavailable (private mode); reload anyway.
+    }
+    if (Date.now() - lastReload < 10_000) return;
+    try {
+      window.sessionStorage.setItem(key, String(Date.now()));
+    } catch {
+      // Ignore storage errors.
+    }
+    window.location.reload();
+  });
+}
+
 ReactDOM.createRoot(
   document.getElementById('root')!
 ).render(

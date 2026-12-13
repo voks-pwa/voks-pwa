@@ -1,6 +1,9 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter } from "react-router-dom";
 
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
+import { SplashScreen } from "@/components/pwa/SplashScreen";
+import { PwaUpdatePrompt } from "@/components/pwa/PwaUpdatePrompt";
 import { ToastContainer } from "@/components/ui/Toast";
 
 import { AppRoutes } from "@/routes/AppRoutes";
@@ -31,6 +34,7 @@ function AppInner() {
       <AppRoutes />
 
       <ToastContainer />
+      <PwaUpdatePrompt />
 
     </NotificationProvider>
   );
@@ -41,14 +45,17 @@ function App() {
     import.meta.env.DEV && import.meta.env.VITE_AGENTATION_ENABLED !== "false";
 
   return (
-    <BrowserRouter>
-      <AppInner />
-      {agentationEnabled && Agentation && (
-        <Suspense fallback={null}>
-          <Agentation />
-        </Suspense>
-      )}
-    </BrowserRouter>
+    <ErrorBoundary>
+      <SplashScreen />
+      <BrowserRouter>
+        <AppInner />
+        {agentationEnabled && Agentation && (
+          <Suspense fallback={null}>
+            <Agentation />
+          </Suspense>
+        )}
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 

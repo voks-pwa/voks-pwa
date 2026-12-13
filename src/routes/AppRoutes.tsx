@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import { PublicLayout } from "@/layouts/PublicLayout";
 import { AuthLayout } from "@/layouts/AuthLayout";
@@ -10,6 +10,7 @@ import { HomePage } from "@/pages/HomePage";
 import { MorePage } from "@/pages/MorePage";
 import { ProfilePage } from "@/pages/ProfilePage";
 import { LoginPage } from "@/pages/LoginPage";
+import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ReferralLandingPage } from "@/pages/ReferralLandingPage";
 import { FeatureGuard } from "@/components/ui/FeatureGuard";
 import { ProtectedRoute } from "@/components/ui/ProtectedRoute";
@@ -311,6 +312,13 @@ export function AppRoutes() {
             </Lazy>
           }
         />
+
+        {/* LEGACY PATHS — old links and campaign deep links still use these. */}
+
+        <Route path="/hadiah" element={<Navigate to="/reward-store" replace />} />
+        <Route path="/mission" element={<Navigate to="/missions" replace />} />
+
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
 
       {/* AUTH */}

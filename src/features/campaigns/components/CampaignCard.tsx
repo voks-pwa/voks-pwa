@@ -67,9 +67,9 @@ export function CampaignCard({ campaign }: { campaign: CampaignView }) {
           )}
         </div>
 
-        {campaign.description && (
+        {(campaign.subtitle ?? campaign.description) && (
           <p className="line-clamp-2 text-sm text-gray-500">
-            {campaign.description}
+            {campaign.subtitle ?? campaign.description}
           </p>
         )}
 
