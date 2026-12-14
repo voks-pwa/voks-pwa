@@ -236,7 +236,7 @@ export function AdminLayout() {
   return (
     <div className="min-h-screen bg-slate-100">
       {/* Mobile header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between gap-3 bg-[#32362B] px-4 py-3 text-white xl:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between gap-3 bg-[#32362B] px-4 py-3 text-white lg:hidden">
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
@@ -251,7 +251,7 @@ export function AdminLayout() {
 
       <div className="flex">
         {/* Desktop sidebar */}
-        <aside className="hidden w-72 shrink-0 bg-[#32362B] text-white xl:block">
+        <aside className="hidden w-72 shrink-0 bg-[#32362B] text-white lg:block">
           <div className="sticky top-0 h-screen overflow-y-auto">
             <SidebarContent />
           </div>
@@ -259,12 +259,12 @@ export function AdminLayout() {
 
         {/* Mobile drawer */}
         {drawerOpen && (
-          <div className="fixed inset-0 z-50 xl:hidden">
+          <div className="fixed inset-0 z-50 lg:hidden">
             <div
               className="absolute inset-0 bg-black/50"
               onClick={() => setDrawerOpen(false)}
             />
-            <div className="absolute inset-y-0 left-0 max-w-[85vw] overflow-y-auto bg-[#32362B] text-white shadow-2xl">
+            <div className="absolute inset-y-0 left-0 w-[85vw] max-w-xs overflow-y-auto bg-[#32362B] text-white shadow-2xl">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
@@ -279,13 +279,13 @@ export function AdminLayout() {
         )}
 
         {/* Main */}
-        <main className="min-w-0 flex-1 pb-24 xl:pb-0">
+        <main className="admin-main w-full min-w-0 flex-1 pb-24 lg:pb-0">
           <Outlet />
         </main>
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] xl:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div className="flex">
           {BOTTOM_NAV.map((item) => {
             const Icon = item.icon;

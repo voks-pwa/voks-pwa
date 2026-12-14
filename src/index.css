@@ -52,6 +52,13 @@
   }
 }
 
+/* Admin main area: anti-overflow on mobile so wide tables never push the page */
+.admin-main {
+  overflow-x: hidden;
+  min-width: 0;
+  width: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
