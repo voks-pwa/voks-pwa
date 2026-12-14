@@ -27,12 +27,14 @@ CREATE INDEX IF NOT EXISTS idx_aal_entity ON admin_audit_log(entity);
 
 ALTER TABLE admin_audit_log ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "aal service role all" ON admin_audit_log;
 CREATE POLICY "aal service role all"
   ON admin_audit_log FOR ALL
   TO service_role
   USING (true)
   WITH CHECK (true);
 
+DROP POLICY IF EXISTS "aal superadmin read" ON admin_audit_log;
 CREATE POLICY "aal superadmin read"
   ON admin_audit_log FOR SELECT
   TO authenticated
@@ -66,13 +68,17 @@ ON CONFLICT (key) DO NOTHING;
 
 ALTER TABLE feature_flags ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "ff public read" ON feature_flags;
 CREATE POLICY "ff public read"
   ON feature_flags FOR SELECT
   TO anon, authenticated
   USING (true);
 
+-- PostgreSQL CREATE POLICY accepts only one command (or ALL) after FOR;
+-- "FOR INSERT, UPDATE, DELETE" is a syntax error (SQLSTATE 42601).
+DROP POLICY IF EXISTS "ff service role write" ON feature_flags;
 CREATE POLICY "ff service role write"
-  ON feature_flags FOR INSERT, UPDATE, DELETE
+  ON feature_flags FOR ALL
   TO service_role
   USING (true)
   WITH CHECK (true);
@@ -94,11 +100,13 @@ ON CONFLICT (key) DO NOTHING;
 
 ALTER TABLE system_config ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "sc public read" ON system_config;
 CREATE POLICY "sc public read"
   ON system_config FOR SELECT
   TO anon, authenticated
   USING (key IN ('maintenance_mode', 'app_version'));
 
+DROP POLICY IF EXISTS "sc service role all" ON system_config;
 CREATE POLICY "sc service role all"
   ON system_config FOR ALL
   TO service_role
