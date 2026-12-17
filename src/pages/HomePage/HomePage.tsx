@@ -18,6 +18,15 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { useVoksPlus } from '@/hooks/useVoksPlus'
 import { usePrograms } from '@/hooks/usePrograms'
+import { useCampaigns } from '@/features/campaigns/hooks/useCampaigns'
+import { HeroBanner } from '@/features/campaigns/components/HeroBanner'
+
+function HomeCampaignBanner() {
+  const { data: campaigns = [] } = useCampaigns();
+  const campaign = campaigns.find((c) => c.featured) ?? campaigns[0];
+  if (!campaign) return null;
+  return <HeroBanner campaign={campaign} />;
+}
 
 function ProgramsCarousel({ programs }: { programs: import("@/types/program").WordPressProgram[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -199,6 +208,8 @@ export function HomePage() {
 
       <div className="flex w-full flex-col gap-6">
         <BrandHeader />
+
+        <HomeCampaignBanner />
 
         <AudioPlayerCard compact highlight />
 
