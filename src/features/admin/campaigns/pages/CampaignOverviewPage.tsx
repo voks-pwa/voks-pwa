@@ -136,8 +136,8 @@ export function CampaignOverviewPage() {
         </select>
       </div>
 
-      <div className="rounded-2xl bg-white shadow-sm overflow-hidden">
-        <table className="w-full">
+      <div className="rounded-2xl bg-white shadow-sm overflow-x-auto">
+        <table className="w-full min-w-[640px]">
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Campaign</th>

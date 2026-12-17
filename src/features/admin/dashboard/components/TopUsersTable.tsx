@@ -23,7 +23,7 @@ export default function TopUsersTable({
 
       </div>
 
-      <table className="w-full">
+      <div className="overflow-x-auto"><table className="w-full min-w-[620px]">
 
         <thead className="bg-gray-50">
 
@@ -114,7 +114,7 @@ export default function TopUsersTable({
 
         </tbody>
 
-      </table>
+      </table></div>
 
     </div>
   );

@@ -12,13 +12,13 @@ export function RedemptionTable({
   return (
     <div
       className="
-        overflow-hidden
+        overflow-x-auto
         rounded-3xl
         bg-white
         shadow-sm
       "
     >
-      <table className="w-full">
+      <table className="w-full min-w-[640px]">
 
         <thead>
 

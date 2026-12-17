@@ -67,7 +67,7 @@ export default function AutomationPage() {
           {jLoading ? (
             <div>Loading...</div>
           ) : (
-            <table className="w-full text-left text-sm">
+            <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm">
               <thead>
                 <tr className="border-b text-xs uppercase text-gray-500">
                   <th className="pb-2 pr-4">Type</th>
@@ -98,7 +98,7 @@ export default function AutomationPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
       )}
@@ -109,7 +109,7 @@ export default function AutomationPage() {
           {qLoading ? (
             <div>Loading...</div>
           ) : (
-            <table className="w-full text-left text-sm">
+            <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm">
               <thead>
                 <tr className="border-b text-xs uppercase text-gray-500">
                   <th className="pb-2 pr-4">Channel</th>
@@ -140,7 +140,7 @@ export default function AutomationPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
       )}
@@ -159,7 +159,7 @@ export default function AutomationPage() {
           {dLoading ? (
             <div>Loading...</div>
           ) : (
-            <table className="w-full text-left text-sm">
+            <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm">
               <thead>
                 <tr className="border-b text-xs uppercase text-gray-500">
                   <th className="pb-2 pr-4">Channel</th>
@@ -182,7 +182,7 @@ export default function AutomationPage() {
                   ))
                 )}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
       )}

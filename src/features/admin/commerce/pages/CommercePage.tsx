@@ -75,7 +75,7 @@ export default function CommercePage() {
             {fLoading ? (
               <div>Loading...</div>
             ) : (
-              <table className="w-full text-left text-sm">
+              <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm">
                 <thead>
                   <tr className="border-b text-xs uppercase text-gray-500">
                     <th className="pb-2 pr-4">Order</th>
@@ -180,7 +180,7 @@ export default function CommercePage() {
                     ))
                   )}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </div>
         </div>
@@ -193,7 +193,7 @@ export default function CommercePage() {
             {rLoading ? (
               <div>Loading...</div>
             ) : (
-              <table className="w-full text-left text-sm">
+              <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm">
                 <thead>
                   <tr className="border-b text-xs uppercase text-gray-500">
                     <th className="pb-2 pr-4">Order</th>
@@ -260,7 +260,7 @@ export default function CommercePage() {
                     ))
                   )}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </div>
         </div>
@@ -301,7 +301,7 @@ export default function CommercePage() {
                   {analytics.top_products.length === 0 ? (
                     <p className="text-sm text-gray-400">No data yet</p>
                   ) : (
-                    <table className="w-full text-left text-sm">
+                    <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm">
                       <thead>
                         <tr className="border-b text-xs uppercase text-gray-500">
                           <th className="pb-2 pr-4">Product</th>
@@ -318,7 +318,7 @@ export default function CommercePage() {
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </table></div>
                   )}
                 </div>
 
@@ -327,7 +327,7 @@ export default function CommercePage() {
                   {analytics.daily_events.length === 0 ? (
                     <p className="text-sm text-gray-400">No data yet</p>
                   ) : (
-                    <table className="w-full text-left text-sm">
+                    <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm">
                       <thead>
                         <tr className="border-b text-xs uppercase text-gray-500">
                           <th className="pb-2 pr-4">Day</th>
@@ -344,7 +344,7 @@ export default function CommercePage() {
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </table></div>
                   )}
                 </div>
               </div>

@@ -8,8 +8,8 @@ interface Props {
 export function UserTable({ users }: Props) {
   console.log(users);
   return (
-    <div className="overflow-hidden rounded-3xl bg-white shadow">
-      <table className="w-full">
+    <div className="overflow-x-auto rounded-3xl bg-white shadow">
+      <table className="w-full min-w-[640px]">
         <thead className="bg-slate-100">
           <tr>
             <th className="p-4 text-left">User</th>

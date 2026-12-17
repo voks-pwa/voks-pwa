@@ -199,7 +199,7 @@ export default function KnowledgeBasePage() {
             {searchQuery ? "No articles match your search" : "No articles yet. Create your first article."}
           </div>
         ) : (
-          <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm">
             <thead>
               <tr className="border-b text-xs uppercase text-gray-500">
                 <th className="pb-3 pl-6 pr-4 pt-3">Title</th>
@@ -249,7 +249,7 @@ export default function KnowledgeBasePage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
     </div>
