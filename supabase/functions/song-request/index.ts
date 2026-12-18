@@ -3,11 +3,52 @@ import { z } from "npm:zod";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { parseBody, validationError } from "../_shared/validation.ts";
 
-const inputSchema = z.object({
-  songTitle: z.string().trim().min(2, "Judul lagu minimal 2 karakter").max(120),
-  artist: z.string().trim().min(1, "Nama artis wajib diisi").max(120),
+const searchSchema = z.object({
+  action: z.literal("search"),
+  q: z.string().trim().min(2, "Ketik minimal 2 karakter").max(100),
+});
+
+const submitSchema = z.object({
+  action: z.literal("submit"),
+  songID: z.number().int().positive("Pilih lagu dari katalog"),
   message: z.string().trim().max(300).optional(),
 });
+
+const bodySchema = z.discriminatedUnion("action", [searchSchema, submitSchema]);
+
+function json(body: unknown, status: number, headers: Record<string, string>) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...headers, "Content-Type": "application/json" },
+  });
+}
+
+async function bridgeRequest(
+  path: string,
+  init: { method: string; body?: string },
+): Promise<{ ok: boolean; status: number; data: any }> {
+  const baseUrl = Deno.env.get("VOXS_SONG_REQUEST_BRIDGE_URL");
+  const secret = Deno.env.get("VOXS_SONG_REQUEST_SECRET");
+  if (!baseUrl || !secret) {
+    return { ok: false, status: 500, data: { message: "Bridge request lagu belum dikonfigurasi" } };
+  }
+
+  try {
+    const response = await fetch(`${baseUrl.replace(/\/$/, "")}${path}`, {
+      method: init.method,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Voks-Bridge-Key": secret,
+      },
+      body: init.body,
+      signal: AbortSignal.timeout(10000),
+    });
+    const data = await response.json().catch(() => ({}));
+    return { ok: response.ok, status: response.status, data };
+  } catch {
+    return { ok: false, status: 502, data: { message: "Bridge request lagu tidak bisa dihubungi" } };
+  }
+}
 
 Deno.serve(async (req) => {
   const headers = getCorsHeaders(req.headers.get("origin"));
@@ -16,12 +57,13 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers });
   }
 
+  if (req.method !== "POST") {
+    return json({ success: false, error: "Method not allowed" }, 405, headers);
+  }
+
   const authHeader = req.headers.get("authorization");
   if (!authHeader) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Login diperlukan untuk request lagu" }),
-      { status: 401, headers },
-    );
+    return json({ success: false, error: "Login diperlukan untuk request lagu" }, 401, headers);
   }
 
   const supabase = createClient(
@@ -34,16 +76,28 @@ Deno.serve(async (req) => {
   );
 
   if (authError || !authData.user) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      { status: 401, headers },
-    );
+    return json({ success: false, error: "Unauthorized" }, 401, headers);
   }
 
   const rawBody = await req.text().catch(() => null);
-  const parsed = parseBody(rawBody, inputSchema);
+  const parsed = parseBody(rawBody, bodySchema);
   if (!parsed.success) {
     return validationError(parsed.error, headers);
+  }
+
+  if (parsed.data.action === "search") {
+    const result = await bridgeRequest(
+      `/request-songs?q=${encodeURIComponent(parsed.data.q)}`,
+      { method: "GET" },
+    );
+    if (!result.ok) {
+      return json(
+        { success: false, error: result.data?.message ?? "Gagal memuat katalog lagu" },
+        result.status >= 400 && result.status < 500 ? result.status : 502,
+        headers,
+      );
+    }
+    return json({ success: true, songs: result.data?.songs ?? [] }, 200, headers);
   }
 
   const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
@@ -54,18 +108,49 @@ Deno.serve(async (req) => {
     .gte("created_at", fiveMinutesAgo);
 
   if ((count ?? 0) > 0) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Tunggu 5 menit sebelum mengirim request lagu berikutnya" }),
-      { status: 429, headers },
+    return json(
+      { success: false, error: "Tunggu 5 menit sebelum mengirim request lagu berikutnya" },
+      429,
+      headers,
     );
   }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("display_name, email")
+    .eq("id", authData.user.id)
+    .maybeSingle();
+
+  const username = (profile?.display_name || profile?.email || "Pendengar").toString().slice(0, 60);
+  const clientIp = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+
+  const bridge = await bridgeRequest("/request-song", {
+    method: "POST",
+    body: JSON.stringify({
+      songID: parsed.data.songID,
+      username,
+      message: parsed.data.message ?? "",
+      userIP: clientIp,
+    }),
+  });
+
+  if (!bridge.ok) {
+    const status = bridge.status >= 400 && bridge.status < 500 ? bridge.status : 502;
+    return json(
+      { success: false, error: bridge.data?.message ?? "Gagal mengirim request ke RadioDJ" },
+      status,
+      headers,
+    );
+  }
+
+  const track = bridge.data?.request ?? {};
 
   const { data: inserted, error: insertError } = await supabase
     .from("song_requests")
     .insert({
       user_id: authData.user.id,
-      song_title: parsed.data.songTitle,
-      artist: parsed.data.artist,
+      song_title: String(track.title ?? ""),
+      artist: String(track.artist ?? ""),
       message: parsed.data.message ?? null,
       status: "pending",
     })
@@ -73,27 +158,8 @@ Deno.serve(async (req) => {
     .single();
 
   if (insertError) {
-    return new Response(
-      JSON.stringify({ success: false, error: insertError.message }),
-      { status: 500, headers },
-    );
+    return json({ success: false, error: insertError.message }, 500, headers);
   }
 
-  const azuraRequestUrl = Deno.env.get("AZURACAST_REQUEST_URL");
-  if (azuraRequestUrl) {
-    void fetch(azuraRequestUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        song_title: parsed.data.songTitle,
-        artist: parsed.data.artist,
-        message: parsed.data.message ?? "",
-      }),
-    }).catch(() => {});
-  }
-
-  return new Response(
-    JSON.stringify({ success: true, request: inserted }),
-    { headers },
-  );
+  return json({ success: true, request: inserted, queued: true }, 200, headers);
 });
