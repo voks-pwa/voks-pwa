@@ -18,6 +18,7 @@ export async function getMissionProgress(userId: string, missionId: number) {
 }
 
 export async function createMissionProgress(userId: string, missionId: number, progress: number, completed: boolean) {
+  const now = new Date().toISOString();
   const { data, error } = await supabase
     .from("missions_progress")
     .insert({
@@ -28,7 +29,8 @@ export async function createMissionProgress(userId: string, missionId: number, p
       claimed: false,
       mission_state: completed ? "READY_TO_CLAIM" : progress > 0 ? "IN_PROGRESS" : "NOT_STARTED",
       period: "once",
-      completed_at: completed ? new Date().toISOString() : null,
+      completed_at: completed ? now : null,
+      updated_at: now,
     })
     .select()
     .single();
@@ -51,6 +53,7 @@ export async function updateMissionProgress(
   const updateData: Record<string, unknown> = {
     progress,
     completed,
+    updated_at: new Date().toISOString(),
   };
 
   if (typeof claimed === "boolean") {

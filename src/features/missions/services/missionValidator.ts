@@ -3,6 +3,7 @@ import type {
 } from './missionTypes'
 
 import { isMissionAvailableNow, isMissionInCampaignPeriod } from './missionAvailability'
+import { wibDateKey } from '@/lib/wibDate'
 
 type MissionProgressRecord = {
   completed?: boolean
@@ -43,8 +44,8 @@ export function canRunMission(
       return true
     }
 
-    const today = new Date().toISOString().split('T')[0]
-    const completed = new Date(progress.completed_at).toISOString().split('T')[0]
+    const today = wibDateKey()
+    const completed = wibDateKey(progress.completed_at)
 
     return today !== completed
   }

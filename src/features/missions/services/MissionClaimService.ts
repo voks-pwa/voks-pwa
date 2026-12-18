@@ -8,6 +8,7 @@ import { syncLevelBadge } from "@/features/profile/services/profileBadgeService"
 import { queryClient } from "@/lib/query-client";
 import { showToast } from "@/components/ui/showToast";
 import type { XpSource } from "@/features/economy/types";
+import { wibDateKey } from "@/lib/wibDate";
 
 function missionSource(mission: MissionConfig): XpSource {
   if (mission.period === "daily" || mission.type === "daily") return "MISSION_DAILY";
@@ -29,7 +30,7 @@ export async function processMissionClaim(userId: string, mission: MissionConfig
   });
   const amount = calc.finalXP;
 
-  const dateKey = new Date().toISOString().split('T')[0]
+  const dateKey = wibDateKey()
   const referenceId = mission.period === "daily" || mission.repeat
     ? `${mission.id}-${dateKey}`
     : String(mission.id)

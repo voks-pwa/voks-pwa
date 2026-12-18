@@ -124,14 +124,14 @@ export function MissionList(){
 
   const profileCompleted = profile ? calculateProfileCompletion(profile) >= 100 : false
 
+  const states = VISIBLE_STATES;
   const visible = sorted.filter((mission: MissionConfig) => {
-    if (mission.action === "checkin") {
-      const state = getMissionState(mission, progressMap.get(mission.id));
-      return state === "CLAIMED" || VISIBLE_STATES.has(state);
+    const state = getMissionState(mission, progressMap.get(mission.id));
+    if (mission.action === "checkin" || mission.action === "song_request_played") {
+      return state === "CLAIMED" || states.has(state);
     }
     if (mission.action === "profile" && profileCompleted) return false
-    const state = getMissionState(mission, progressMap.get(mission.id));
-    return VISIBLE_STATES.has(state);
+    return states.has(state);
   });
 
   if (!visible.length) {
@@ -139,7 +139,7 @@ export function MissionList(){
   }
 
   // Shopee-style grouping: Daily vs Campaign sponsor (WP campaignSlug) vs Sekali
-  const daily = visible.filter((m) => m.type === "daily" || m.action === "checkin");
+  const daily = visible.filter((m) => m.type === "daily" || m.action === "checkin" || m.action === "song_request_played");
   const campaign = visible.filter((m) => !!m.campaignSlug);
   const campaignIds = new Set(campaign.map((m) => m.id));
   const dailyIds = new Set(daily.map((m) => m.id));

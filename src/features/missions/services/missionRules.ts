@@ -1,10 +1,13 @@
 import { isMissionAvailableNow } from './missionAvailability'
 import type { MissionConfig } from './missionTypes'
+import { wibDateKey } from '@/lib/wibDate'
 
 type MissionProgressRecord = {
   completed?: boolean
   completed_at?: string | null
   claimed?: boolean
+  claimed_at?: string | null
+  updated_at?: string | null
 }
 
 export function isDailyMission(mission: MissionConfig) {
@@ -91,14 +94,16 @@ export function shouldResetOnDailyBoundary(
   mission: MissionConfig,
   progress: MissionProgressRecord | null
 ) {
-  if (!isDailyMission(mission) || !progress?.completed_at) {
+  if (!isDailyMission(mission) || !progress) {
     return false
   }
 
-  const today = new Date().toISOString().split('T')[0]
-  const completed = new Date(progress.completed_at).toISOString().split('T')[0]
+  const stamp = progress.completed_at ?? progress.claimed_at ?? progress.updated_at
+  if (!stamp) {
+    return false
+  }
 
-  return today !== completed
+  return wibDateKey() !== wibDateKey(stamp)
 }
 
 export function shouldResetOnMonthlyBoundary(
@@ -132,5 +137,5 @@ export function shouldProcessScheduledMission(mission: MissionConfig) {
 }
 
 export function shouldDailyReset(lastReset: string) {
-  return lastReset !== new Date().toISOString().split('T')[0]
+  return lastReset !== wibDateKey()
 }

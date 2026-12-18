@@ -6,8 +6,11 @@ import {
 } from "@/features/missions/services/missionScheduler";
 
 import { bootstrapRetention } from "@/features/retention";
+import { useSongRequestRewardSync } from "@/features/live/hooks/useSongRequestRewardSync";
 
 export function useUserSideEffects(userId: string | null) {
+  useSongRequestRewardSync(userId);
+
   useEffect(() => {
     if (!userId) {
       stopMissionScheduler();

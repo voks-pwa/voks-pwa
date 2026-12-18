@@ -9,6 +9,7 @@ import {
   shouldResetOnDailyBoundary,
 } from "./missionRules";
 import { getRuntime, updateResetDate } from "./missionRuntime";
+import { wibDateKey } from "@/lib/wibDate";
 import { getMissionProgress } from "../repositories/missionProgressRepository";
 import { processMissionProgress, processDailyReset } from "./missionProgressService";
 import { autoClaimIfEligible } from "./MissionClaimService";
@@ -37,12 +38,14 @@ export async function missionEngine({
 
   if (action === "scheduler_tick" && isDailyMission(mission)) {
     const runtime = getRuntime(userId);
-    const today = new Date().toISOString().split("T")[0];
+    const today = wibDateKey();
 
     const progress = await getMissionProgress(userId, mission.id);
     const runtimeMismatch = runtime.lastResetDate !== today;
 
-    if (shouldResetOnDailyBoundary(mission, progress) || runtimeMismatch) {
+    // Reset only when stored progress is from an earlier WIB day. A page reload
+    // on the same day must not wipe today's completed/claimed check-in.
+    if (shouldResetOnDailyBoundary(mission, progress)) {
       await processDailyReset(userId, mission);
     }
 

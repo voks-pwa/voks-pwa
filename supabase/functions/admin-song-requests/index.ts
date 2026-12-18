@@ -3,6 +3,7 @@ import { z } from "npm:zod";
 import { requireAdmin } from "../_shared/adminAuth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { parseBody, validationError } from "../_shared/validation.ts";
+import { findSongRequestMission } from "../_shared/songRequest.ts";
 
 const updateSchema = z.object({
   action: z.literal("update_status"),
@@ -65,6 +66,18 @@ Deno.serve(async (req) => {
       const parsed = parseBody(rawBody, updateSchema);
       if (!parsed.success) {
         return validationError(parsed.error, headers);
+      }
+
+      if (parsed.data.status === "played") {
+        // Award the played-request mission through the same idempotent RPC the
+        // RadioDJ status sync uses, then mirror the status back to the row.
+        const mission = await findSongRequestMission();
+        const { error: rpcError } = await supabase.rpc("mark_song_request_played", {
+          p_request_id: parsed.data.requestId,
+          p_mission_id: mission?.id ?? null,
+          p_reward_vxp: mission?.reward ?? 0,
+        });
+        if (rpcError) throw rpcError;
       }
 
       const { data, error } = await supabase

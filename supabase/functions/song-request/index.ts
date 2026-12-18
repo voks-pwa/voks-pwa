@@ -2,6 +2,13 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { parseBody, validationError } from "../_shared/validation.ts";
+import {
+  bridgeRequest,
+  cooldownErrorMessage,
+  cooldownRemainingMs,
+  findSongRequestMission,
+  syncPlayedRequests,
+} from "../_shared/songRequest.ts";
 
 const searchSchema = z.object({
   action: z.literal("search"),
@@ -14,40 +21,17 @@ const submitSchema = z.object({
   message: z.string().trim().max(300).optional(),
 });
 
-const bodySchema = z.discriminatedUnion("action", [searchSchema, submitSchema]);
+const syncSchema = z.object({
+  action: z.literal("sync"),
+});
+
+const bodySchema = z.discriminatedUnion("action", [searchSchema, submitSchema, syncSchema]);
 
 function json(body: unknown, status: number, headers: Record<string, string>) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...headers, "Content-Type": "application/json" },
   });
-}
-
-async function bridgeRequest(
-  path: string,
-  init: { method: string; body?: string },
-): Promise<{ ok: boolean; status: number; data: any }> {
-  const baseUrl = Deno.env.get("VOXS_SONG_REQUEST_BRIDGE_URL");
-  const secret = Deno.env.get("VOXS_SONG_REQUEST_SECRET");
-  if (!baseUrl || !secret) {
-    return { ok: false, status: 500, data: { message: "Bridge request lagu belum dikonfigurasi" } };
-  }
-
-  try {
-    const response = await fetch(`${baseUrl.replace(/\/$/, "")}${path}`, {
-      method: init.method,
-      headers: {
-        "Content-Type": "application/json",
-        "X-Voks-Bridge-Key": secret,
-      },
-      body: init.body,
-      signal: AbortSignal.timeout(10000),
-    });
-    const data = await response.json().catch(() => ({}));
-    return { ok: response.ok, status: response.status, data };
-  } catch {
-    return { ok: false, status: 502, data: { message: "Bridge request lagu tidak bisa dihubungi" } };
-  }
 }
 
 Deno.serve(async (req) => {
@@ -100,19 +84,26 @@ Deno.serve(async (req) => {
     return json({ success: true, songs: result.data?.songs ?? [] }, 200, headers);
   }
 
-  const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-  const { count } = await supabase
-    .from("song_requests")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", authData.user.id)
-    .gte("created_at", fiveMinutesAgo);
+  if (parsed.data.action === "sync") {
+    const mission = await findSongRequestMission();
+    const synced = await syncPlayedRequests(supabase, authData.user.id, mission);
+    return json({ success: true, updated: synced.updated, reward: synced.reward }, 200, headers);
+  }
 
-  if ((count ?? 0) > 0) {
-    return json(
-      { success: false, error: "Tunggu 5 menit sebelum mengirim request lagu berikutnya" },
-      429,
-      headers,
-    );
+  // Rate limit: one request per 15 minutes per user (based on the latest request).
+  const { data: latest } = await supabase
+    .from("song_requests")
+    .select("created_at")
+    .eq("user_id", authData.user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (latest?.created_at) {
+    const remaining = cooldownRemainingMs(latest.created_at);
+    if (remaining > 0) {
+      return json({ success: false, error: cooldownErrorMessage(remaining) }, 429, headers);
+    }
   }
 
   const { data: profile } = await supabase
@@ -144,6 +135,7 @@ Deno.serve(async (req) => {
   }
 
   const track = bridge.data?.request ?? {};
+  const radiodjRequestId = Number(bridge.data?.radiodj_id ?? 0);
 
   const { data: inserted, error: insertError } = await supabase
     .from("song_requests")
@@ -151,6 +143,8 @@ Deno.serve(async (req) => {
       user_id: authData.user.id,
       song_title: String(track.title ?? ""),
       artist: String(track.artist ?? ""),
+      song_id: parsed.data.songID,
+      radiodj_request_id: Number.isFinite(radiodjRequestId) && radiodjRequestId > 0 ? radiodjRequestId : null,
       message: parsed.data.message ?? null,
       status: "pending",
     })

@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import type { UserStreak } from "../types";
+import { normalizeStreak } from "../services/streakRule";
 
 export async function getStreak(
   userId: string,
@@ -17,7 +18,7 @@ export async function getStreak(
     return null;
   }
 
-  return (data as UserStreak | null) ?? null;
+  return data ? normalizeStreak(data as UserStreak) : null;
 }
 
 export async function getStreaks(userId: string): Promise<UserStreak[]> {
@@ -31,7 +32,7 @@ export async function getStreaks(userId: string): Promise<UserStreak[]> {
     return [];
   }
 
-  return (data as UserStreak[]) ?? [];
+  return ((data as UserStreak[]) ?? []).map((s) => normalizeStreak(s));
 }
 
 export async function upsertStreak(

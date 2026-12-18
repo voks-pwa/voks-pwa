@@ -41,11 +41,27 @@ export async function processMissionProgress(
   claimed: boolean;
   message: string;
 }> {
-  const existing =
+  let existing =
     await getMissionProgress(
       userId,
       mission.id,
     );
+
+  /**
+   * DAILY BOUNDARY (any action)
+   * A new WIB day resets daily missions even if the minute scheduler has not
+   * ticked yet. Without this a check-in right after midnight (or after the app
+   * was closed) is blocked by yesterday's completed row. Running the reset
+   * before canRunMission also unblocks the action that follows.
+   */
+  if (
+    action !== "scheduler_tick" &&
+    existing &&
+    shouldResetOnDailyBoundary(mission, existing)
+  ) {
+    await resetMissionProgress(userId, mission);
+    existing = await getMissionProgress(userId, mission.id);
+  }
 
   const allowed =
     canRunMission(
@@ -129,6 +145,18 @@ export async function processMissionProgress(
       userId,
       mission,
     );
+  }
+
+  // Never let the scheduler's own tick add progress to a mission.
+  if (action === "scheduler_tick") {
+    return {
+      progress: existing?.progress ?? 0,
+      completed: existing?.completed ?? false,
+      justCompleted: false,
+      blocked: false,
+      claimed: existing?.claimed ?? false,
+      message: "Ignored",
+    };
   }
 
   const target =

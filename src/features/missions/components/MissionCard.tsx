@@ -11,6 +11,7 @@ import { getStreak } from "@/features/retention/repositories/streakRepository";
 import { track } from "@/core/action-engine";
 import type { MissionConfig, MissionProgress } from "../services/missionTypes";
 import { MissionProgressBar } from "./MissionProgressBar";
+import { wibDateKey } from "@/lib/wibDate";
 
 interface Props {
   mission: MissionConfig;
@@ -25,6 +26,7 @@ export function MissionCard({ mission, progress }: Props) {
   const { share, isSharing } = useShareMission();
 
   const isCheckin = mission.action === "checkin";
+  const isDaily = isCheckin || mission.type === "daily";
 
   const { data: streak } = useQuery({
     queryKey: ["streak", user?.id],
@@ -62,11 +64,13 @@ export function MissionCard({ mission, progress }: Props) {
       navigate("/login?redirect=/missions");
       return;
     }
-    track("CHECKIN", user.id, { date: new Date().toISOString().split("T")[0] });
+    track("CHECKIN", user.id, { date: wibDateKey() });
     queryClient.invalidateQueries({ queryKey: ["missions-progress", user.id] });
+    queryClient.invalidateQueries({ queryKey: ["streak", user.id] });
+    queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
   };
 
-  if (isClaimed && !isCheckin) return null;
+  if (isClaimed && !isDaily) return null;
 
   return (
     <div
@@ -110,7 +114,7 @@ export function MissionCard({ mission, progress }: Props) {
         </span>
 
         <div>
-          {isCheckin && isClaimed ? (
+          {isDaily && isClaimed ? (
             <span className="flex items-center gap-1.5 rounded-xl bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700">
               <CheckCircle2 size={14} /> Completed Today
             </span>

@@ -1,11 +1,12 @@
 import { supabase } from "@/lib/supabase";
 import type { MissionValidator, ValidatorInput, ValidatorResult } from "./types";
+import { wibDateKey } from "@/lib/wibDate";
 
 export const checkinValidator: MissionValidator = {
   type: "checkin",
 
   async validate(input: ValidatorInput): Promise<ValidatorResult> {
-    const today = new Date().toISOString().split("T")[0];
+    const today = wibDateKey();
 
     const { count } = await supabase
       .from("missions_progress")

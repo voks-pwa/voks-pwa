@@ -123,7 +123,7 @@ export function getRuntime(userId: string): MissionRuntime {
 export function updateResetDate(userId: string) {
   const state = getState(userId)
 
-  state.lastResetDate = new Date().toISOString().split('T')[0]
+  state.lastResetDate = wibDateKey()
 
   console.log(
     'MISSION UPDATE RESET DATE',

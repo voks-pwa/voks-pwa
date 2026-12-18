@@ -101,9 +101,13 @@ describe('missionEngine — validation guards', () => {
 })
 
 describe('missionEngine — daily reset flow', () => {
-  it('calls processDailyReset when runtime date differs from today', async () => {
+  it('resets when stored daily progress is from an earlier day', async () => {
     const m = makeMission({ type: 'daily', daily: true })
     mockGetMission.mockResolvedValue(m)
+    mockGetMissionProgress.mockResolvedValue({
+      id: 1, mission_id: 1, progress: 1, completed: true, claimed: true,
+      completed_at: new Date(Date.now() - 2 * 86400000).toISOString(),
+    })
     mockGetRuntime.mockReturnValue({ lastResetDate: '1990-01-01' })
     mockProcessDailyReset.mockResolvedValue({})
 
@@ -113,6 +117,22 @@ describe('missionEngine — daily reset flow', () => {
     expect(mockUpdateResetDate).toHaveBeenCalledOnce()
     expect(r.message).toBe('Daily Reset')
     expect(r.blocked).toBe(false)
+  })
+
+  it('keeps same-day progress when only the in-memory runtime date differs', async () => {
+    const today = new Date().toISOString()
+    const m = makeMission({ type: 'daily', daily: true })
+    mockGetMission.mockResolvedValue(m)
+    mockGetMissionProgress.mockResolvedValue({
+      id: 1, mission_id: 1, progress: 1, completed: true, claimed: true,
+      completed_at: today, updated_at: today,
+    })
+    mockGetRuntime.mockReturnValue({ lastResetDate: '1990-01-01' })
+
+    await missionEngine({ userId: 'user-1', missionId: 1, action: 'scheduler_tick' })
+
+    expect(mockProcessDailyReset).not.toHaveBeenCalled()
+    expect(mockUpdateResetDate).toHaveBeenCalledOnce()
   })
 
   it('skips daily reset when runtime date matches today', async () => {
