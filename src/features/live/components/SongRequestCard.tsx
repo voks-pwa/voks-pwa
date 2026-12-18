@@ -165,7 +165,7 @@ export function SongRequestCard({ userId }: SongRequestCardProps) {
         </div>
         <div>
           <h3 className="text-sm font-bold text-gray-900">Request Lagu</h3>
-          <p className="text-xs text-gray-500">Cari dan pilih lagu dari katalog RadioDJ</p>
+          <p className="text-xs text-gray-500">Cari dan pilih lagu kesukaan kamu disini!</p>
         </div>
       </div>
 
