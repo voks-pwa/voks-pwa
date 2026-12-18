@@ -1,4 +1,5 @@
 // src/features/missions/missionRuntime.ts
+import { wibDateKey } from '@/lib/wibDate'
 
 // 1. PERBAIKAN INTERFACE: Menambahkan properti lastResetDate
 export interface MissionRuntime {

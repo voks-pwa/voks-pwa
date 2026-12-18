@@ -60,7 +60,7 @@ export interface ActionEventPayloads {
   FAVORITE_ANNOUNCER: { target_id: string; timestamp: string };
   PAGE_VIEW: { path: string; page: string; timestamp: string };
   BANNER_CLICK: { promo_id: number | string; promo_title: string; position: string; timestamp: string };
-  SONG_REQUEST: { song_title: string; artist: string };
+  SONG_REQUEST: { song_title: string; artist: string; song_id: number };
 }
 
 export interface ActionEvent<T extends ActionEventName = ActionEventName> {

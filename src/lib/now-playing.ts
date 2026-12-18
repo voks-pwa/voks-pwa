@@ -9,9 +9,17 @@ export interface DisplayTrack {
   isLive: boolean
 }
 
-function toSecureArtUrl(url: string | null | undefined): string | null {
+export function toSecureArtUrl(url: string | null | undefined): string | null {
   if (!url) return null
-  return url.startsWith('http://') ? url.replace('http://', 'https://') : url
+  if (!url.startsWith('http://')) return url
+  try {
+    const upgraded = new URL(url.replace('http://', 'https://'))
+    // ponytail: https has no port 81; the station serves the same file on 443.
+    if (upgraded.port && upgraded.port !== '443') upgraded.port = ''
+    return upgraded.toString()
+  } catch {
+    return url.replace('http://', 'https://')
+  }
 }
 
 function parseFallbackSongUpdate(fallback: SongUpdate | null | undefined): {
