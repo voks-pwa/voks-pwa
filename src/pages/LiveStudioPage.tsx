@@ -137,6 +137,7 @@ export function LiveStudioPage() {
       <div className="mt-4">
         {activeTab === "chat" && (
           <div className="space-y-3">
+            <SongRequestCard userId={user?.id} />
             <div className="rounded-2xl bg-gray-900/90 space-y-3 empty:hidden">
               <LivePoll userId={user?.id} />
               <LiveGiveaway userId={user?.id} />
@@ -147,7 +148,6 @@ export function LiveStudioPage() {
             <div className="mt-3">
               <LiveReactions userId={user?.id} />
             </div>
-            <SongRequestCard userId={user?.id} />
           </div>
         )}
 
